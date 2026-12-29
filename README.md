@@ -2,18 +2,20 @@
 
 Disk Cleaner zeigt, wie viel Platz sich mit alten Cache-Dateien, temporären Dateien und optionalen Downloads gewinnen lässt. Wähle die Kategorien in GTK 4 oder verwende die Kommandozeile. Die Analyse löscht nichts. Erst nach deiner Bestätigung werden die ausgewählten Dateien dauerhaft entfernt. Ein ausdrücklich aktivierter Zeitplan läuft ohne erneute Bestätigung.
 
-[Pfadbeispiele für Mint und Ubuntu](#pfadbeispiele-für-linux-mint-und-ubuntu) · [Anpassung für Bots und andere Distributionen](#anpassung-für-bots-und-andere-distributionen)
+[MIT-Lizenz](LICENSE) · [Bildrechte und Drittanbieter](THIRD_PARTY.md) · [Pfadbeispiele für Mint und Ubuntu](#pfadbeispiele-für-linux-mint-und-ubuntu) · [Anpassung für Bots und andere Distributionen](#anpassung-für-bots-und-andere-distributionen)
 
 ![Übersicht der Datenträgerbereinigung mit Größen pro Kategorie und Browser](vorschau.png)
 
-Die Bildschirmaufnahmen zeigen die Anwendung mit isolierten Testdateien. Angezeigt wird die Summe der Dateigrößen. Der tatsächlich frei werdende Platz kann je nach Dateisystem und Laufwerk abweichen.
+Die vier Bildschirmaufnahmen zeigen isolierte Testdateien. Sie sind von der MIT-Lizenz ausgenommen. Die [Bildnachweise](THIRD_PARTY.md#bildschirmaufnahmen) nennen die Urheber und Lizenzen der Symbole von Mint-Y und GNOME Adwaita.
+
+Angezeigt wird die Summe der Dateigrößen. Der tatsächlich frei werdende Platz kann je nach Dateisystem und Laufwerk abweichen.
 
 ## Installation unter Linux Mint, Ubuntu und Debian
 
 Lade das [DEB-Paket](https://github.com/ReMaker9/disk-cleaner/releases/latest) herunter und öffne es mit der Paketverwaltung. Alternativ im Download-Ordner ausführen.
 
 ```sh
-sudo apt install ./disk-cleaner_1.0.0_all.deb
+sudo apt install ./disk-cleaner_1.0.1_all.deb
 disk-cleaner
 ```
 
@@ -156,6 +158,8 @@ Getestet auf Linux Mint 27 mit GTK 4.22. Die Pfaderkennung der übrigen Distribu
 /usr/bin/python3 -B -m unittest -v
 ```
 
-## Symbole
+## Lizenz
 
-Die in den Bildschirmaufnahmen sichtbaren Symbole aus [Mint-Y](https://github.com/linuxmint/mint-y-icons) stammen aus dem lokalen Paket mint-y-icons. Copyright 2015 Sam Hewitt und Alexey Varfolomeev. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Die Symbole werden verkleinert dargestellt.
+Der eigene Code, die Konfigurationsbeispiele, das App-Symbol und die Textdokumentation stehen unter der [MIT-Lizenz](LICENSE), soweit ReMaker9 daran Rechte einräumen kann. Die Lizenz erlaubt auch kommerzielle Nutzung und Änderungen. Bei Weitergabe von Kopien oder wesentlichen Teilen müssen der Urheberrechts- und der Lizenzvermerk erhalten bleiben.
+
+Die vier Screenshots sind ausgenommen. Für eigene Bildanteile wird keine zusätzliche Lizenz erteilt. Die [Hinweise zu Bildrechten, Marken und Systemkomponenten](THIRD_PARTY.md) nennen die jeweiligen Quellen und Lizenzen. Teile des Projekts wurden mit generativer KI erstellt.
