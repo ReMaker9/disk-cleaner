@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "paths": {
+    "firefox": "~/.cache/mozilla/firefox",
+    "chrome": "~/.cache/google-chrome",
+    "downloads": null,
+    "trash": null
+  }
+}

@@ -2,6 +2,8 @@
 
 Disk Cleaner zeigt, wie viel Platz sich mit alten Cache-Dateien, temporären Dateien und optionalen Downloads gewinnen lässt. Wähle die Kategorien in GTK 4 oder verwende die Kommandozeile. Die Analyse löscht nichts. Erst nach deiner Bestätigung werden die ausgewählten Dateien dauerhaft entfernt. Ein ausdrücklich aktivierter Zeitplan läuft ohne erneute Bestätigung.
 
+[Pfadbeispiele für Mint und Ubuntu](#pfadbeispiele-für-linux-mint-und-ubuntu) · [Anpassung für Bots und andere Distributionen](#anpassung-für-bots-und-andere-distributionen)
+
 ![Übersicht der Datenträgerbereinigung mit Größen pro Kategorie und Browser](vorschau.png)
 
 Die Bildschirmaufnahmen zeigen die Anwendung mit isolierten Testdateien. Angezeigt wird die Summe der Dateigrößen. Der tatsächlich frei werdende Platz kann je nach Dateisystem und Laufwerk abweichen.
@@ -28,6 +30,36 @@ cd disk-cleaner
 ```
 
 Mit `./build-deb` entsteht unter Debian und Mint das Paket in `dist/`. Für die Benutzerdateien genügt der Start aus den Quellen. Für geschützte Systemdateien ist der installierte Helfer erforderlich. Bei der Auswahl eines geschützten Eintrags startet die Anwendung nach deiner Bestätigung [pkexec](https://polkit.pages.freedesktop.org/polkit/pkexec.1.html). Der Systemdialog fragt die Administratorfreigabe ab. Die Anwendung nimmt keine Passwörter entgegen.
+
+## Pfadbeispiele für Linux Mint und Ubuntu
+
+Wähle die Vorlage nach der **Installationsart deiner Browser**. Auch unter Ubuntu kann Firefox als normales Paket installiert sein. Beide Vorlagen lassen Disk Cleaner den APT-Cache und die temporären Ordner automatisch ermitteln. Downloads und Papierkorb sind mit `null` deaktiviert.
+
+Die folgenden Befehle laufen im geklonten Projektordner. Sie zeigen nur Pfade und eine Vorschau. Schließe die Browser vor der Vorschau, da Disk Cleaner laufende Browser überspringt.
+
+### Linux Mint mit Firefox und Google Chrome als native Pakete
+
+Die [Mint-Vorlage](examples/linux-mint.json) verwendet `~/.cache/mozilla/firefox` und `~/.cache/google-chrome`. Bei einem abweichenden `XDG_CACHE_HOME` kannst du die beiden Browser-Schlüssel weglassen, damit die automatische Erkennung den konfigurierten Cache-Ordner verwendet.
+
+```sh
+./disk-cleaner paths --config examples/linux-mint.json --json
+./disk-cleaner clean --config examples/linux-mint.json --dry-run --only firefox chrome packages
+```
+
+### Ubuntu mit Firefox und Chromium als Snaps
+
+Die [Ubuntu-Vorlage](examples/ubuntu.json) verwendet `~/snap/firefox/common/.cache/mozilla/firefox` und `~/snap/chromium/common/.cache/chromium`.
+
+```sh
+./disk-cleaner paths --config examples/ubuntu.json --json
+./disk-cleaner clean --config examples/ubuntu.json --dry-run --only firefox chromium packages
+```
+
+### Anpassung für Bots und andere Distributionen
+
+1. **System erkennen.** Lies `./disk-cleaner paths --json` im Zielkonto aus. Prüfe `id`, `package_manager` und je Kategorie `paths.<kategorie>.directories[]`. Ein vorhandenes Verzeichnis hat `is_directory: true`. Das Feld `source` zeigt auch bereits gespeicherte Pfadvorgaben.
+2. **Nur Abweichungen eintragen.** Verwende als Ausgangspunkt `{"version": 1, "paths": {}}`. Ein fehlender Schlüssel nutzt die automatische Erkennung. Ein eigener Eintrag ersetzt alle automatisch erkannten Pfade dieser Kategorie. Trage bei mehreren Installationen eine Liste ein. Verwende nur Cache-Ordner, keine Browserprofile. Das Format für [eigene Pfade](#eigene-pfade) unterscheidet sich vom JSON-Bericht.
+3. **Vorschau prüfen.** Nutze `paths --config DATEI --json` und danach `clean --config DATEI --dry-run --only KATEGORIE`. Die Pfadvorlage allein begrenzt die Kategorieauswahl nicht. Ohne `--only` gilt die gespeicherte Auswahl. Bei unklaren Pfaden die Kategorie auslassen und die Vorschau zur Prüfung vorlegen.
 
 ## Was wird entfernt?
 
@@ -92,7 +124,6 @@ Die CLI liest die Systemkennung aus [os-release](https://www.freedesktop.org/sof
 Bei unbekannten Systemen bleibt die Liste der Paketpfade leer. Die Benutzerverzeichnisse werden unabhängig davon ermittelt. Die CLI berücksichtigt die [XDG-Verzeichnisse](https://specifications.freedesktop.org/basedir/latest/), die Einstellung `XDG_DOWNLOAD_DIR` in `user-dirs.dirs` und `TMPDIR`. Für Browser prüft sie typische Cache-Verzeichnisse einschließlich möglicher Flatpak-Pfade sowie Snap-Pfade für Firefox und Chromium. Abweichende Profile kannst du einzeln angeben.
 
 ### Eigene Pfade
-
 
 ```json
 {

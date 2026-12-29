@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "paths": {
+    "firefox": "~/snap/firefox/common/.cache/mozilla/firefox",
+    "chromium": "~/snap/chromium/common/.cache/chromium",
+    "downloads": null,
+    "trash": null
+  }
+}
