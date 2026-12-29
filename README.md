@@ -2,11 +2,11 @@
 
 Disk Cleaner zeigt, wie viel Platz sich mit alten Cache-Dateien, temporären Dateien und optionalen Downloads gewinnen lässt. Wähle die Kategorien in GTK 4 oder verwende die Kommandozeile. Die Analyse löscht nichts. Erst nach deiner Bestätigung werden die ausgewählten Dateien dauerhaft entfernt. Ein ausdrücklich aktivierter Zeitplan läuft ohne erneute Bestätigung.
 
-[MIT-Lizenz](LICENSE) · [Bildrechte und Drittanbieter](THIRD_PARTY.md) · [Pfadbeispiele für Mint und Ubuntu](#pfadbeispiele-für-linux-mint-und-ubuntu) · [Anpassung für Bots und andere Distributionen](#anpassung-für-bots-und-andere-distributionen)
+[Lizenzübersicht](#lizenz) · [MIT-Lizenz](LICENSE) · [Bildrechte und Drittanbieter](THIRD_PARTY.md) · [Pfadbeispiele für Mint und Ubuntu](#pfadbeispiele-für-linux-mint-und-ubuntu) · [Anpassung für Bots und andere Distributionen](#anpassung-für-bots-und-andere-distributionen)
 
 ![Übersicht der Datenträgerbereinigung mit Größen pro Kategorie und Browser](vorschau.png)
 
-Die vier Bildschirmaufnahmen zeigen isolierte Testdateien. Sie sind von der MIT-Lizenz ausgenommen. Die [Bildnachweise](THIRD_PARTY.md#bildschirmaufnahmen) nennen die Urheber und Lizenzen der Symbole von Mint-Y und GNOME Adwaita.
+Die vier Screenshots zeigen isolierte Testdateien und sind von der MIT-Lizenz ausgenommen. Für die abgebildeten Symbole von Mint-Y und GNOME Adwaita gelten [eigene Lizenzbedingungen](#lizenz).
 
 Angezeigt wird die Summe der Dateigrößen. Der tatsächlich frei werdende Platz kann je nach Dateisystem und Laufwerk abweichen.
 
@@ -160,6 +160,18 @@ Getestet auf Linux Mint 27 mit GTK 4.22. Die Pfaderkennung der übrigen Distribu
 
 ## Lizenz
 
-Der eigene Code, die Konfigurationsbeispiele, das App-Symbol und die Textdokumentation stehen unter der [MIT-Lizenz](LICENSE), soweit ReMaker9 daran Rechte einräumen kann. Die Lizenz erlaubt auch kommerzielle Nutzung und Änderungen. Bei Weitergabe von Kopien oder wesentlichen Teilen müssen der Urheberrechts- und der Lizenzvermerk erhalten bleiben.
+**Code und Dokumentation** stehen unter der [MIT-Lizenz](LICENSE), soweit ReMaker9 daran Rechte einräumen kann. Das gilt auch für Tests, Konfigurationsbeispiele, Paketdateien und das [eigene App-Symbol](packaging/disk-cleaner.svg). Teile des Projekts wurden mit generativer KI erstellt.
 
-Die vier Screenshots sind ausgenommen. Für eigene Bildanteile wird keine zusätzliche Lizenz erteilt. Die [Hinweise zu Bildrechten, Marken und Systemkomponenten](THIRD_PARTY.md) nennen die jeweiligen Quellen und Lizenzen. Teile des Projekts wurden mit generativer KI erstellt.
+Du darfst diese Bestandteile ändern, weitergeben und kommerziell nutzen. Behalte bei Kopien oder wesentlichen Teilen den Urheberrechts- und den Lizenzvermerk bei. Am einfachsten gibst du die Datei [LICENSE](LICENSE) mit. Im DEB ab Version 1.0.1 findest du den vollständigen Text unter `/usr/share/doc/disk-cleaner/copyright`.
+
+**Die vier Screenshots sind von MIT ausgenommen.** ReMaker9 erteilt für eigene Bildanteile keine zusätzliche Lizenz. Wenn du nur die MIT-lizenzierten Projektdateien übernehmen möchtest, lass `vorschau.png`, `einstellungen.png`, `pfade.png` und `terminal.png` weg.
+
+| Abgebildete Symbole | Urheberhinweis | Lizenz der Symbole |
+| --- | --- | --- |
+| [Mint-Y](https://github.com/linuxmint/mint-y-icons/blob/master/debian/copyright), u. a. Browser und Ordner | © 2015 Sam Hewitt und Alexey Varfolomeev | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.de) |
+| [Adwaita](https://github.com/GNOME/adwaita-icon-theme/tree/50.0), u. a. Festplatte und Webbrowser | © 2002–2014 [GNOME Project](https://www.gnome.org/) | [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/legalcode.en) |
+| Adwaita, Pfeil `pan-down-symbolic` | [GNOME Project](https://www.gnome.org/), laut Paketvermerk möglicherweise Jakub Steiner | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.de) |
+
+GTK hat die Symbole für die Anzeige skaliert und teilweise eingefärbt. Die [Bildnachweise](THIRD_PARTY.md#bildschirmaufnahmen) erläutern die Quellen und Bedingungen für die Weiterverwendung. Die Lizenzen der Symbole gelten nicht pauschal für die gesamten Screenshots.
+
+Das DEB enthält weder die Screenshots noch die Symbolthemen. Es nutzt die [Systemkomponenten](THIRD_PARTY.md#externe-systemkomponenten) der Linux-Installation. Für diese gelten die jeweiligen Lizenzen. Rechte an [fremden Marken](THIRD_PARTY.md#namen-und-marken) sind von MIT ausgenommen.
