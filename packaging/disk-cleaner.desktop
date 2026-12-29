@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Disk Cleaner
+Name[de]=Datenträgerbereinigung
+Comment=Review cached and temporary files before cleanup
+Comment[de]=Temporäre Dateien und Caches prüfen und bereinigen
+Exec=/usr/bin/disk-cleaner
+Icon=disk-cleaner
+Terminal=false
+Categories=System;
+Keywords=cache;disk;cleanup;temporary;
+Keywords[de]=Speicher;Cache;Bereinigung;temporär;Downloads;

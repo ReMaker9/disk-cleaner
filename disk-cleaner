@@ -1,0 +1,86 @@
+#!/usr/bin/python3
+import argparse
+import calendar
+import datetime
+import json
+import os
+import sys
+import subprocess
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+from cleaner_paths import print_report, read_config, report_for
+from engine import LABELS, human, execute, scan
+import settings
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Datenträgerbereinigung für Linux")
+    commands = parser.add_subparsers(dest="command")
+    for name in ("paths", "clean", "gui"):
+        cmd = commands.add_parser(name)
+        cmd.add_argument("--config", type=Path, help="JSON-Datei mit Pfaden")
+        if name == "paths":
+            cmd.add_argument("--json", action="store_true", help="JSON-Bericht ausgeben")
+        if name == "clean":
+            cmd.add_argument("--dry-run", action="store_true", help="Nur Vorschau")
+            cmd.add_argument("--only", nargs="+", choices=LABELS, help="Nur diese Kategorien")
+    commands.add_parser("config").add_argument("action", choices=["show"])
+    commands.add_parser("schedule").add_argument("action", choices=["status"])
+    commands.add_parser("scheduled", help="Interner Aufruf des Benutzertimers")
+    args = parser.parse_args()
+    s = settings.load()
+    if getattr(args, "config", None):
+        s["paths"] = read_config(args.config)
+    if args.command == "config":
+        print(json.dumps(s, ensure_ascii=False, indent=2))
+        return
+    if args.command == "schedule":
+        print(settings.summary(s))
+        if s["enabled"]:
+            return subprocess.call(["systemctl", "--user", "list-timers", "--all", settings.TIMER])
+        return
+    report = report_for(s["paths"])
+    if args.command == "paths":
+        print_report(report, args.json)
+        return
+    if os.getuid() == 0:
+        parser.error("Bitte mit dem eigenen Konto ohne sudo starten.")
+    if args.command in (None, "gui"):
+        from application import run
+        return run(s)
+    auto = args.command == "scheduled"
+    keys = s["selected"]
+    if auto:
+        if not s["enabled"] or settings.targets(report, keys) != s["pinned"]:
+            parser.error("Zeitplan aus oder Pfade geändert. Regeln erneut prüfen.")
+        today = datetime.date.today()
+        if s["mode"] == "monthly" and today.day != min(
+                s["monthday"], calendar.monthrange(today.year, today.month)[1]):
+            return
+    elif args.only:
+        keys = args.only
+    plan = scan(report, s, keys=keys)
+    for note in sorted(plan.notes):
+        print(note, file=sys.stderr)
+    items = plan.selected(keys)
+    if not auto:
+        for i in items:
+            print(LABELS[i.key], human(i.size), repr(str(i.path)), "🔒" if i.admin else "")
+    print(f"{len(items)} Dateien · {human(sum(i.size for i in items))}")
+    if not items or (not auto and args.dry_run):
+        return
+    if not auto and input("Endgültig löschen? Zum Bestätigen JA eingeben › ") != "JA":
+        print("Abgebrochen")
+        return
+    count, size, skipped = execute(items, s["cache_days"], unattended=auto)
+    print(f"{count} gelöscht · {human(size)} · {skipped} übersprungen")
+    if skipped and not auto:
+        return 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, EOFError) as error:
+        sys.exit(f"Disk Cleaner · {error}")

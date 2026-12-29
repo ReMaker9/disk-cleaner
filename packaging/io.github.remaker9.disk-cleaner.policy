@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Disk Cleaner</vendor>
+  <action id="io.github.remaker9.disk-cleaner.system">
+    <description>Remove selected old package archives and diagnostic files</description>
+    <description xml:lang="de">Ausgewählte alte Paketarchive und Diagnosedateien entfernen</description>
+    <message>Administrator authentication is required to remove selected system files.</message>
+    <message xml:lang="de">Zum Entfernen der ausgewählten Systemdateien ist eine Administratorfreigabe erforderlich.</message>
+    <icon_name>disk-cleaner</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/disk-cleaner/system-clean</annotate>
+  </action>
+</policyconfig>

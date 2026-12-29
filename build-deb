@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+umask 022
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+base="$stage/usr/lib/disk-cleaner"
+share="$stage/usr/share"
+mkdir -p "$stage/DEBIAN" "$base" "$stage/usr/bin" dist
+cat > "$stage/DEBIAN/control" <<'EOF'
+Package: disk-cleaner
+Version: 1.0.0
+Architecture: all
+Maintainer: ReMaker9 <ReMaker9@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, python3-cairo, gir1.2-gtk-4.0, libgtk-4-1 (>= 4.8), pkexec, polkitd
+Recommends: systemd
+Description: Review and clean selected Linux caches and temporary files
+ GTK 4 interface and command line with age limits and optional user timers.
+EOF
+install -m 755 disk-cleaner system-clean "$base"
+install -m 644 application.py cleaner_paths.py engine.py settings.py style.css "$base"
+ln -s ../lib/disk-cleaner/disk-cleaner "$stage/usr/bin/disk-cleaner"
+install -Dm644 packaging/disk-cleaner.desktop "$share/applications/disk-cleaner.desktop"
+install -Dm644 packaging/disk-cleaner.svg "$share/icons/hicolor/scalable/apps/disk-cleaner.svg"
+install -Dm644 packaging/io.github.remaker9.disk-cleaner.policy "$share/polkit-1/actions/io.github.remaker9.disk-cleaner.policy"
+install -Dm644 pfade.json "$share/doc/disk-cleaner/pfade.json"
+install -Dm644 README.md "$share/doc/disk-cleaner/README.md"
+chmod 755 "$stage"
+dpkg-deb --root-owner-group --build "$stage" dist/disk-cleaner_1.0.0_all.deb

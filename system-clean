@@ -1,0 +1,9 @@
+#!/usr/bin/python3 -I
+"""Only run the modules installed in the root-owned package directory."""
+import json
+import sys
+sys.path.insert(0, "/usr/lib/disk-cleaner")
+from engine import system_cleanup
+
+if __name__ == "__main__":
+    print(json.dumps(system_cleanup(json.load(sys.stdin), int(sys.argv[1]))))

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "paths": {
+    "downloads": "~/Transfer",
+    "temp": ["~/Temp", "/var/tmp"]
+  }
+}

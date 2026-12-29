@@ -1,0 +1,130 @@
+# Disk Cleaner · Datenträgerbereinigung für Linux
+
+Disk Cleaner zeigt, wie viel Platz sich mit alten Cache-Dateien, temporären Dateien und optionalen Downloads gewinnen lässt. Wähle die Kategorien in GTK 4 oder verwende die Kommandozeile. Die Analyse löscht nichts. Erst nach deiner Bestätigung werden die ausgewählten Dateien dauerhaft entfernt. Ein ausdrücklich aktivierter Zeitplan läuft ohne erneute Bestätigung.
+
+![Übersicht der Datenträgerbereinigung mit Größen pro Kategorie und Browser](vorschau.png)
+
+Die Bildschirmaufnahmen zeigen die Anwendung mit isolierten Testdateien. Angezeigt wird die Summe der Dateigrößen. Der tatsächlich frei werdende Platz kann je nach Dateisystem und Laufwerk abweichen.
+
+## Installation unter Linux Mint, Ubuntu und Debian
+
+Lade das [DEB-Paket](https://github.com/ReMaker9/disk-cleaner/releases/latest) herunter und öffne es mit der Paketverwaltung. Alternativ im Download-Ordner ausführen.
+
+```sh
+sudo apt install ./disk-cleaner_1.0.0_all.deb
+disk-cleaner
+```
+
+Starte die Anwendung selbst ohne sudo. Der Menüeintrag heißt **Datenträgerbereinigung**. Das DEB enthält den Systemhelfer für geschützte Dateien und eine PolicyKit-Regel. Zum Entfernen erst die Automatik abschalten und anschließend `sudo apt remove disk-cleaner` ausführen. Die persönlichen Einstellungen verbleiben im Benutzerkonto.
+
+## Start aus dem Quellcode
+
+Vorausgesetzt werden Python 3.10 oder neuer und für die Oberfläche GTK ab 4.8, PyGObject, Cairo und die Cairo-Anbindung für PyGObject. Das CLI verwendet die Python-Standardbibliothek. Die Zeitsteuerung braucht systemd im Benutzerkonto.
+
+```sh
+git clone https://github.com/ReMaker9/disk-cleaner.git
+cd disk-cleaner
+./disk-cleaner
+```
+
+Mit `./build-deb` entsteht unter Debian und Mint das Paket in `dist/`. Für die Benutzerdateien genügt der Start aus den Quellen. Für geschützte Systemdateien ist der installierte Helfer erforderlich. Bei der Auswahl eines geschützten Eintrags startet die Anwendung nach deiner Bestätigung [pkexec](https://polkit.pages.freedesktop.org/polkit/pkexec.1.html). Der Systemdialog fragt die Administratorfreigabe ab. Die Anwendung nimmt keine Passwörter entgegen.
+
+## Was wird entfernt?
+
+| Kategorie | Auswahl und Grenzen |
+| --- | --- |
+| Downloads | Standardmäßig aus. Nur reguläre, nicht versteckte Dateien direkt im Ordner, älter als 14 oder 7 Tage. Unterordner und bekannte Endungen laufender Downloads bleiben erhalten. |
+| Temporäre Dateien | Eigene Dateien mit Endung `.tmp` oder `.temp` direkt im jeweiligen temporären Verzeichnis. |
+| Browser | Bekannte Verzeichnisse für Web-, Grafik- und Code-Caches von Firefox, Chrome, Chromium, Brave, Edge, Vivaldi und Opera. Schließe die Browser vorher. Erkannte laufende Browser werden ausgelassen. |
+| Anwendungs-Cache und Vorschaubilder | Ausgewählte Unterordner von Fontconfig, Mesa und pip sowie PNG-Vorschaubilder. |
+| Paketcache | Alte Paketarchive. Bei APT nur komplette `.deb`-Dateien direkt unter `/var/cache/apt/archives` mit Prüfung der Archivsperre. |
+| Systemprotokolle und Absturzberichte | Archivierte Journaldateien mit einem Alter über 30 Tagen sowie erkannte Absturzdateien. Nur bei der Analyse lesbare Verzeichnisse werden erfasst. |
+| Papierkorb | Standardmäßig aus. Reguläre Dateien ohne Altersgrenze, einschließlich Dateien in Unterordnern. Leere Ordner können zurückbleiben. |
+
+Für temporäre Dateien, Browser-, Anwendungs- und Paket-Caches, Vorschaubilder und Absturzberichte gilt die letzte Änderung vor mehr als 7 oder 14 Tagen. Downloads haben eine separate Frist. Die Einstellungen gelten beim nächsten Scan. Symbolische Links, mehrfach verlinkte Dateien und seit dem Scan veränderte Dateien werden übersprungen. Die Prüfung auf offene Dateien ist auf sichtbare Prozesse beschränkt.
+
+**Prüfe eigene Pfade sorgfältig.** Verwende nur vertrauenswürdige JSON-Dateien. Ein als Papierkorb eingetragener Ordner wird ohne Altersgrenze berücksichtigt. Die Oberfläche zeigt bis zu 1.000 Dateinamen vor dem Löschen. Die vollständige Liste erhältst du in der CLI mit `clean --dry-run`.
+
+## Regeln und Zeitplan
+
+Unter **Regeln & Zeitplan** speichert **Übernehmen** die aktuell markierten Kategorien, beide Fristen und den Zeitplan. Änderungen der Häkchen allein gelten für den manuellen Lauf. Die Einstellungen liegen unter `$XDG_CONFIG_HOME/disk-cleaner/settings.json`, normalerweise in `~/.config/disk-cleaner/`.
+
+[Regeln und Zeitplan](einstellungen.png) · [Pfade und JSON](pfade.png) · [Terminal](terminal.png)
+
+Die Automatik ist anfangs ausgeschaltet. Du kannst einen täglichen Termin, mehrere Wochentage, einen wöchentlichen Termin oder einen Monatstag mit Uhrzeit wählen. Fehlt der gewählte Kalendertag, gilt der Monatsletzte. Der Benutzertimer `disk-cleaner.timer` läuft bei aktivem systemd-Benutzerdienst. Verpasste Läufe werden nicht nachgeholt. Bei geänderten Zielpfaden stoppt der automatische Lauf, bis du die Regeln erneut speicherst. Geschützte Systemdateien werden automatisch übersprungen.
+
+## Kommandozeile
+
+Im Quellordner steht vor dem Befehl `./`. Nach Installation genügt `disk-cleaner`.
+
+```sh
+disk-cleaner clean --dry-run
+disk-cleaner clean --dry-run --only packages
+disk-cleaner clean --only firefox chrome
+disk-cleaner clean --config pfade.json --dry-run
+disk-cleaner config show
+disk-cleaner schedule status
+```
+
+Ohne `--only` verwendet `clean` die gespeicherte Auswahl. Für das Löschen musst du `JA` eingeben. `--config` ersetzt die eigenen Pfadangaben für den Aufruf. Die JSON-Datei enthält nur die unten aufgeführten Pfadschlüssel.
+
+## Pfade auslesen
+
+```sh
+disk-cleaner paths
+disk-cleaner paths --config pfade.json
+disk-cleaner paths --config pfade.json --json
+```
+
+Unter **Pfade & JSON** kannst du eine [JSON-Datei](pfade.json) laden, alle Pfade prüfen und die Werte dauerhaft übernehmen. **Automatisch** entfernt die eigenen Pfadangaben beim Speichern. Der JSON-Bericht von `paths --json` enthält zusätzlich die Herkunft und den Verzeichnisstatus.
+
+### Automatische Erkennung
+
+Die CLI liest die Systemkennung aus [os-release](https://www.freedesktop.org/software/systemd/man/latest/os-release.html). Sie prüft zuerst `ID` und dann die verwandten Distributionen in `ID_LIKE`. Daraus wählt sie die üblichen Paketcache-Verzeichnisse. Eine abweichende Paketmanager-Konfiguration wird nicht eingelesen. In diesem Fall kannst du `packages` selbst setzen.
+
+| Beispiele | Paketverwaltung | Geprüfte Standardpfade |
+| --- | --- | --- |
+| Debian, Ubuntu, Mint, Pop!_OS | APT | `/var/cache/apt/archives` |
+| Fedora, RHEL, Rocky Linux, AlmaLinux | [DNF](https://dnf5.readthedocs.io/en/stable/misc/caching.7.html) | `/var/cache/libdnf5`, `/var/cache/dnf` |
+| Arch Linux, Manjaro, EndeavourOS | [pacman](https://man.archlinux.org/man/core/pacman/pacman.conf.5.en) | `/var/cache/pacman/pkg` |
+| openSUSE, SLES | [Zypper](https://manpages.opensuse.org/Leap-16.0/zypper/zypper.8.en.html) | `/var/cache/zypp/packages` |
+
+Bei unbekannten Systemen bleibt die Liste der Paketpfade leer. Die Benutzerverzeichnisse werden unabhängig davon ermittelt. Die CLI berücksichtigt die [XDG-Verzeichnisse](https://specifications.freedesktop.org/basedir/latest/), die Einstellung `XDG_DOWNLOAD_DIR` in `user-dirs.dirs` und `TMPDIR`. Für Browser prüft sie typische Cache-Verzeichnisse einschließlich möglicher Flatpak-Pfade sowie Snap-Pfade für Firefox und Chromium. Abweichende Profile kannst du einzeln angeben.
+
+### Eigene Pfade
+
+
+```json
+{
+  "version": 1,
+  "paths": {
+    "downloads": "~/Transfer",
+    "temp": ["~/Temp", "/var/tmp"]
+  }
+}
+```
+
+Die Datei ersetzt nur die aufgeführten Einträge für diesen Aufruf. Erlaubt sind ein absoluter Pfad, ein Pfad mit `~/`, eine Liste von Pfaden oder `null` zum Deaktivieren. Für `cache` gibt es höchstens einen Basispfad. Wurzelverzeichnis, gesamtes Home-Verzeichnis und Pfadteile mit `..` werden abgelehnt. Ein unbekannter oder doppelter Schlüssel führt zu einer Fehlermeldung.
+
+| Schlüssel | Bedeutung |
+| --- | --- |
+| `downloads`, `temp`, `trash` | Downloads, temporäre Ordner, Dateien im Papierkorb |
+| `cache`, `thumbnails` | Benutzer-Cache und Vorschaubilder |
+| `packages`, `journal`, `crashes` | Paketcache, Systemjournal, Absturzberichte |
+| `firefox`, `chrome`, `chromium`, `brave`, `edge`, `vivaldi`, `opera` | Cache-Verzeichnisse pro Browser |
+
+`cache` legt auch die Basis für Vorschaubilder und reguläre Browser-Caches fest. Die separaten App-Pfade bleiben bei einem geänderten Basisordner erhalten. Mit `"cache": null` entfallen alle davon abgeleiteten Einträge einschließlich der App-Pfade. Ein expliziter Eintrag für den jeweiligen Browser oder `thumbnails` hat immer Vorrang.
+
+## Kompatibilität und Tests
+
+Disk Cleaner läuft als native Anwendung. Er prüft auch typische Cache-Pfade von Browsern aus Flatpak und Snap. Für Disk Cleaner selbst gibt es kein Flatpak- oder Snap-Paket. Die [Flatpak-Sandbox](https://docs.flatpak.org/en/latest/sandbox-permissions.html) und [Snap mit strikter Isolation](https://snapcraft.io/docs/explanation/security/snap-confinement/) beschränken den Zugriff auf das Hostsystem.
+
+Getestet auf Linux Mint 27 mit GTK 4.22. Die Pfaderkennung der übrigen Distributionen wird mit Testdaten geprüft. Die automatisierten Tests verwenden temporäre Dateien, simulierte Administratorfreigaben und systemd-analyze für die Kalenderregeln.
+
+```sh
+/usr/bin/python3 -B -m unittest -v
+```
+
+## Symbole
+
+Die in den Bildschirmaufnahmen sichtbaren Symbole aus [Mint-Y](https://github.com/linuxmint/mint-y-icons) stammen aus dem lokalen Paket mint-y-icons. Copyright 2015 Sam Hewitt und Alexey Varfolomeev. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Die Symbole werden verkleinert dargestellt.
