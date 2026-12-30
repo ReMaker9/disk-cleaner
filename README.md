@@ -6,7 +6,7 @@ Disk Cleaner zeigt, wie viel Platz sich mit alten Cache-Dateien, temporären Dat
 
 ![Übersicht der Datenträgerbereinigung mit Größen pro Kategorie und Browser](vorschau.png)
 
-Die vier Screenshots zeigen isolierte Testdateien und sind von der MIT-Lizenz ausgenommen. Für die abgebildeten Symbole von Mint-Y und GNOME Adwaita gelten [eigene Lizenzbedingungen](#lizenz).
+Die deutschen Screenshots und die [englischen Flatpak-Aufnahmen](docs/screenshots) zeigen isolierte Testdateien und sind von der MIT-Lizenz ausgenommen. Für die abgebildeten Symbole von Mint-Y und GNOME Adwaita gelten [eigene Lizenzbedingungen](#lizenz).
 
 Angezeigt wird die Summe der Dateigrößen. Der tatsächlich frei werdende Platz kann je nach Dateisystem und Laufwerk abweichen.
 
@@ -209,7 +209,7 @@ Getestet auf Linux Mint 27 mit GTK 4.22 und als Flatpak für x86_64 mit GNOME 51
 
 Du darfst diese Bestandteile ändern, weitergeben und kommerziell nutzen. Behalte bei Kopien oder wesentlichen Teilen den Urheberrechts- und den Lizenzvermerk bei. Am einfachsten gibst du die Datei [LICENSE](LICENSE) mit. Im DEB ab Version 1.0.1 findest du den vollständigen Text unter `/usr/share/doc/disk-cleaner/copyright`. Im Flatpak liegt er unter `/app/share/licenses/io.github.remaker9.DiskCleaner/LICENSE`.
 
-**Die vier Screenshots sind von MIT ausgenommen.** ReMaker9 erteilt für eigene Bildanteile keine zusätzliche Lizenz. Wenn du nur die MIT-lizenzierten Projektdateien übernehmen möchtest, lass `vorschau.png`, `einstellungen.png`, `pfade.png` und `terminal.png` weg.
+**Alle Screenshots sind von MIT ausgenommen.** ReMaker9 erteilt für eigene Bildanteile keine zusätzliche Lizenz. Wenn du nur die MIT-lizenzierten Projektdateien übernehmen möchtest, lass `vorschau.png`, `einstellungen.png`, `pfade.png`, `terminal.png` und den Ordner `docs/screenshots/` weg.
 
 | Abgebildete Symbole | Urheberhinweis | Lizenz der Symbole |
 | --- | --- | --- |
