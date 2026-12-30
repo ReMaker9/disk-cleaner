@@ -1,15 +1,23 @@
 """Resolve Linux directory candidates. No scanning of contents or deletion."""
+import gettext
 import json
 import os
 from pathlib import Path
 import platform
 import shlex
 
+# German is the source language. Keep paths, JSON and CLI switches locale-independent.
+_catalog = gettext.translation("disk-cleaner", Path(__file__).resolve().parent / "locale", fallback=True)
+tr = _catalog.gettext
+ntr = _catalog.ngettext
+ENGLISH = _catalog.info().get("language") == "en"
+
 FLATPAK = Path("/.flatpak-info").is_file()
 APP_ID = "io.github.remaker9.DiskCleaner"
+if FLATPAK and os.environ.get("FLATPAK_ID") == "io.github.remaker9.disk-cleaner":
+    APP_ID = os.environ["FLATPAK_ID"]
 NATIVE_ONLY = {"packages", "temp", "journal", "crashes"}
-FLATPAK_WARNING = ("Schließe vor dem Löschen alle betroffenen Programme und Browser. "
-                   "Flatpak kann offene Dateien außerhalb der Sandbox nicht zuverlässig erkennen.")
+FLATPAK_WARNING = tr('Schließe vor dem Löschen alle betroffenen Programme und Browser. Flatpak kann offene Dateien außerhalb der Sandbox nicht zuverlässig erkennen.')
 
 # Directory candidates, never a list of files or a recursive cleanup allowlist.
 PACKAGES = {
@@ -48,7 +56,7 @@ def distinct_keys(pairs):
     result = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError(f"Doppelter JSON-Schlüssel {key!r}")
+            raise ValueError(tr('Doppelter JSON-Schlüssel {key!r}').format(key=key))
         result[key] = value
     return result
 
@@ -56,30 +64,30 @@ def distinct_keys(pairs):
 def read_config(filename):
     data = json.loads(filename.read_text(encoding="utf-8"), object_pairs_hook=distinct_keys)
     if not isinstance(data, dict) or set(data) != {"version", "paths"}:
-        raise ValueError("JSON muss version und paths enthalten")
+        raise ValueError(tr('JSON muss version und paths enthalten'))
     if type(data["version"]) is not int or data["version"] != 1:
-        raise ValueError("Nur JSON-Version 1 wird unterstützt")
+        raise ValueError(tr('Nur JSON-Version 1 wird unterstützt'))
     paths = data["paths"]
     if not isinstance(paths, dict):
-        raise ValueError("paths muss ein Objekt sein")
+        raise ValueError(tr('paths muss ein Objekt sein'))
     if FLATPAK:
         for key in NATIVE_ONLY.intersection(paths):
             if paths.pop(key) is not None:
-                raise ValueError(f"{key} ist nur in der nativen Ausgabe verfügbar.")
+                raise ValueError(tr('{key} ist nur in der nativen Ausgabe verfügbar.').format(key=key))
     unknown = paths.keys() - KEYS
     if unknown:
-        raise ValueError("Unbekannte Kategorie " + ", ".join(sorted(unknown)))
+        raise ValueError(tr('Unbekannte Kategorie ') + ", ".join(sorted(unknown)))
     return paths
 
 
 def directory(value, home):
     if not isinstance(value, str) or not value or not value.isprintable():
-        raise ValueError("Ungültiger Verzeichnisname")
+        raise ValueError(tr('Ungültiger Verzeichnisname'))
     path = home / value[2:] if value.startswith("~/") else Path(value)
     if not path.is_absolute() or ".." in path.parts or value.startswith("~//"):
-        raise ValueError(f"Absoluten Pfad oder ~/… ohne .. angeben ({value!r})")
+        raise ValueError(tr('Absoluten Pfad oder ~/… ohne .. angeben ({value!r})').format(value=value))
     if path.resolve() in (Path("/"), home.resolve()):
-        raise ValueError(f"Wurzel- und Home-Verzeichnis ausgeschlossen ({value!r})")
+        raise ValueError(tr('Wurzel- und Home-Verzeichnis ausgeschlossen ({value!r})').format(value=value))
     return path
 
 
@@ -115,7 +123,7 @@ def discover(release, env, home, overrides, *, flatpak=False):
         return path if path.is_absolute() else default
 
     if flatpak and NATIVE_ONLY.intersection(overrides):
-        raise ValueError("Systempfade sind in der Flatpak-Ausgabe nicht verfügbar.")
+        raise ValueError(tr('Systempfade sind in der Flatpak-Ausgabe nicht verfügbar.'))
     manager, packages = package_defaults(release)
     entries = {}
 
@@ -127,7 +135,7 @@ def discover(release, env, home, overrides, *, flatpak=False):
             else:
                 defaults = value if isinstance(value, list) else [value]
                 if not defaults or (key == "cache" and len(defaults) != 1):
-                    raise ValueError(f"Ungültige Pfadanzahl für {key}")
+                    raise ValueError(tr('Ungültige Pfadanzahl für {category}').format(category=key))
                 source = "JSON"
         paths = list(dict.fromkeys(directory(str(p) if isinstance(p, Path) else p, home)
                                    for p in defaults))
@@ -180,13 +188,19 @@ def report_for(overrides):
     return discover(release, os.environ, Path.home(), overrides, flatpak=FLATPAK)
 
 
+def source_label(source):
+    return {"Standard": tr("Standard"), "System": tr("System"),
+            "XDG ungültig": tr("XDG ungültig"), "XDG deaktiviert": tr("XDG deaktiviert"),
+            "JSON deaktiviert": tr("JSON deaktiviert"), "Unbekannt": tr("Unbekannt")}.get(source, source)
+
+
 def print_report(report, as_json):
     if as_json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return
-    print(report["distribution"], "·", report["package_manager"] or "Paketverwaltung unbekannt")
+    print(report["distribution"], "·", report["package_manager"] or tr('Paketverwaltung unbekannt'))
     for key, entry in report["paths"].items():
-        print(f"{key:12}  {entry['source']}")
+        print(f"{key:12}  {source_label(entry['source'])}")
         for item in entry["directories"]:
-            status = "vorhanden" if item["is_directory"] else "nicht gefunden"
+            status = tr('vorhanden') if item["is_directory"] else tr('nicht gefunden')
             print(f"  {item['path']}  ({status})")

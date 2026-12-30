@@ -9,26 +9,26 @@ import subprocess
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from cleaner_paths import FLATPAK, FLATPAK_WARNING, print_report, read_config, report_for
+from cleaner_paths import tr, ENGLISH, FLATPAK, FLATPAK_WARNING, print_report, read_config, report_for
 from engine import file_count, LABELS, human, execute, scan
 import settings
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Datenträgerbereinigung für Linux")
+    parser = argparse.ArgumentParser(description=tr('Datenträgerbereinigung für Linux'))
     commands = parser.add_subparsers(dest="command")
     for name in ("paths", "clean", "gui"):
         cmd = commands.add_parser(name)
-        cmd.add_argument("--config", type=Path, help="JSON-Datei mit Pfaden")
+        cmd.add_argument("--config", type=Path, help=tr('JSON-Datei mit Pfaden'))
         if name == "paths":
-            cmd.add_argument("--json", action="store_true", help="JSON-Bericht ausgeben")
+            cmd.add_argument("--json", action="store_true", help=tr('JSON-Bericht ausgeben'))
         if name == "clean":
-            cmd.add_argument("--dry-run", action="store_true", help="Nur Vorschau")
-            cmd.add_argument("--only", nargs="+", choices=LABELS, help="Nur diese Kategorien")
+            cmd.add_argument("--dry-run", action="store_true", help=tr('Nur Vorschau'))
+            cmd.add_argument("--only", nargs="+", choices=LABELS, help=tr('Nur diese Kategorien'))
     commands.add_parser("config").add_argument("action", choices=["show"])
     if not FLATPAK:
         commands.add_parser("schedule").add_argument("action", choices=["status"])
-        commands.add_parser("scheduled", help="Interner Aufruf des Benutzertimers")
+        commands.add_parser("scheduled", help=tr('Interner Aufruf des Benutzertimers'))
     args = parser.parse_args()
     s = settings.load()
     if getattr(args, "config", None):
@@ -48,7 +48,7 @@ def main():
         print_report(report, args.json)
         return
     if os.getuid() == 0:
-        parser.error("Bitte mit dem eigenen Konto ohne sudo starten.")
+        parser.error(tr('Bitte mit dem eigenen Konto ohne sudo starten.'))
     if args.command in (None, "gui"):
         from application import run
         return run(s)
@@ -56,7 +56,7 @@ def main():
     keys = s["selected"]
     if auto:
         if not s["enabled"] or settings.targets(report, keys) != s["pinned"]:
-            parser.error("Zeitplan aus oder Pfade geändert. Regeln erneut prüfen.")
+            parser.error(tr('Zeitplan aus oder Pfade geändert. Regeln erneut prüfen.'))
         today = datetime.date.today()
         if s["mode"] == "monthly" and today.day != min(
                 s["monthday"], calendar.monthrange(today.year, today.month)[1]):
@@ -75,11 +75,13 @@ def main():
         return
     if FLATPAK:
         print(FLATPAK_WARNING, file=sys.stderr)
-    if not auto and input("Endgültig löschen? Zum Bestätigen JA eingeben › ") != "JA":
-        print("Abgebrochen")
+    token = "YES" if ENGLISH else "JA"
+    # TRANSLATORS: Keep the confirmation token {token} as a placeholder.
+    if not auto and input(tr("Endgültig löschen? Zum Bestätigen {token} eingeben › ").format(token=token)) != token:
+        print(tr('Abgebrochen'))
         return
     count, size, skipped = execute(items, s["cache_days"], unattended=auto)
-    print(f"{count} gelöscht · {human(size)} · {skipped} übersprungen")
+    print(tr('{count} gelöscht · {size} · {skipped} übersprungen').format(count=count, size=human(size), skipped=skipped))
     if skipped and not auto:
         return 1
 

@@ -7,15 +7,15 @@ import subprocess
 import tempfile
 
 from engine import LABELS, DEFAULT
-from cleaner_paths import FLATPAK, KEYS, report_for
+from cleaner_paths import tr, FLATPAK, KEYS, report_for
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 if not CONFIG.is_absolute():
     CONFIG = Path.home() / ".config"
 FILE = CONFIG / "disk-cleaner/settings.json"
 UNITS = CONFIG / "systemd/user"
-MODES = {"daily": "Täglich", "days": "Wochentage", "weekly": "Wöchentlich", "monthly": "Monatlich"}
-DAYS = ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
+MODES = {"daily": tr('Täglich'), "days": tr('Wochentage'), "weekly": tr('Wöchentlich'), "monthly": tr('Monatlich')}
+DAYS = (tr('Mo'), tr('Di'), tr('Mi'), tr('Do'), tr('Fr'), tr('Sa'), tr('So'))
 EN = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 TIMER = "disk-cleaner.timer"
 SERVICE = "disk-cleaner.service"
@@ -34,13 +34,13 @@ def validate(s):
             or s["weekday"] not in range(7) or not 1 <= s["monthday"] <= 31
             or not 0 <= s["hour"] < 24 or not 0 <= s["minute"] < 60
             or any(type(d) is not int or d not in range(7) for d in s["days"])):
-        raise ValueError("Ungültige Einstellungen")
+        raise ValueError(tr('Ungültige Einstellungen'))
     if FLATPAK and s["enabled"]:
-        raise ValueError("Zeitpläne sind nur in der nativen Ausgabe verfügbar.")
+        raise ValueError(tr('Zeitpläne sind nur in der nativen Ausgabe verfügbar.'))
     if s["mode"] == "days" and not s["days"]:
-        raise ValueError("Mindestens einen Wochentag auswählen.")
+        raise ValueError(tr('Mindestens einen Wochentag auswählen.'))
     if s["enabled"] and not s["selected"]:
-        raise ValueError("Mindestens eine Kategorie auswählen.")
+        raise ValueError(tr('Mindestens eine Kategorie auswählen.'))
 
 
 def load():
@@ -71,16 +71,16 @@ def calendar(s):
 
 def summary(s):
     if not s["enabled"]:
-        return "Zeitplan aus"
+        return tr('Zeitplan aus')
     mode = s["mode"]
     label = MODES[mode]
     if mode == "days":
         label = " ".join(DAYS[d] for d in s["days"])
     elif mode == "weekly":
-        label = "Jeden " + DAYS[s["weekday"]]
+        label = tr("Jeden {day}").format(day=DAYS[s["weekday"]])
     elif mode == "monthly":
-        label = f"Am {s['monthday']}. des Monats"
-    return f"{label} · {s['hour']:02}:{s['minute']:02} Uhr"
+        label = tr('Am {day}. des Monats').format(day=s['monthday'])
+    return tr('{label} · {hour:02}:{minute:02} Uhr').format(label=label, hour=s['hour'], minute=s['minute'])
 
 
 def targets(report, selected):
@@ -97,7 +97,7 @@ def atomic(path, content):
 def control(*args):
     result = subprocess.run(["systemctl", "--user", *args], capture_output=True, text=True, timeout=20)
     if result.returncode:
-        raise ValueError(result.stderr.strip() or "Zeitplan konnte nicht eingerichtet werden.")
+        raise ValueError(result.stderr.strip() or tr('Zeitplan konnte nicht eingerichtet werden.'))
 
 
 def units(s):
@@ -136,4 +136,4 @@ def save(s):
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         with suppress(OSError, ValueError, subprocess.SubprocessError):
             control("disable", "--now", TIMER)
-        raise ValueError(f"Automatik bleibt ausgeschaltet. {error}") from error
+        raise ValueError(tr('Automatik bleibt ausgeschaltet. {error}').format(error=error)) from error

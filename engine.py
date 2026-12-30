@@ -9,11 +9,11 @@ import stat
 import subprocess
 import time
 
-from cleaner_paths import BROWSERS, PACKAGES, FLATPAK, KEYS
+from cleaner_paths import tr, ntr, ENGLISH, BROWSERS, PACKAGES, FLATPAK, KEYS
 
-ALL_LABELS = dict(packages="Paketcache", temp="Temporäre Dateien", thumbnails="Vorschaubilder",
-              cache="Anwendungs-Cache", journal="Systemprotokolle", crashes="Absturzberichte",
-              downloads="Downloads", trash="Papierkorb", chrome="Google Chrome",
+ALL_LABELS = dict(packages=tr('Paketcache'), temp=tr('Temporäre Dateien'), thumbnails=tr('Vorschaubilder'),
+              cache=tr('Anwendungs-Cache'), journal=tr('Systemprotokolle'), crashes=tr('Absturzberichte'),
+              downloads=tr('Downloads'), trash=tr('Papierkorb'), chrome="Google Chrome",
               firefox="Mozilla Firefox", chromium="Chromium", brave="Brave",
               edge="Microsoft Edge", vivaldi="Vivaldi", opera="Opera")
 LABELS = {key: value for key, value in ALL_LABELS.items() if key in KEYS}
@@ -32,13 +32,13 @@ BROWSER_NAMES = {"google-chrome": "chrome", "chrome": "chrome", "chrome-browser"
 
 
 def file_count(n):
-    return "1 Datei" if n == 1 else f"{n} Dateien"
+    return ntr("{count} Datei", "{count} Dateien", n).format(count=n)
 
 
 def human(n):
     for unit in ("B", "KB", "MB", "GB", "TB"):
         if n < 1000 or unit == "TB":
-            return (f"{n:.0f}" if unit == "B" or (unit != "GB" and n % 1 == 0) else f"{n:.2f}").replace(".", ",") + " " + unit
+            return (f"{n:.0f}" if unit == "B" or (unit != "GB" and n % 1 == 0) else f"{n:.2f}").replace(".", "." if ENGLISH else ",") + " " + unit
         n /= 1000
 
 
@@ -65,7 +65,7 @@ def busy():
 
 def open_dir(path):
     if not path.is_absolute() or ".." in path.parts:
-        raise ValueError("Kein absoluter Pfad")
+        raise ValueError(tr('Kein absoluter Pfad'))
     fd = os.open("/", DIR_FLAGS)
     try:
         for part in path.parts[1:]:
@@ -135,7 +135,7 @@ def walk(root, key, plan):
     except FileNotFoundError:
         return
     except OSError:
-        plan.notes.add(f"{LABELS[key]} · {root} nicht zugänglich oder verlinkt")
+        plan.notes.add(tr('{category} · {path} nicht zugänglich oder verlinkt').format(category=LABELS[key], path=root))
         return
     try:
         dev = os.fstat(fd).st_dev
@@ -156,7 +156,7 @@ def walk(root, key, plan):
                 if stat.S_ISREG(s.st_mode) and s.st_nlink == 1 and s.st_dev == dev:
                     yield root / base / name, s
     except OSError:
-        plan.notes.add(f"{LABELS[key]} · {root} nur teilweise lesbar")
+        plan.notes.add(tr('{category} · {path} nur teilweise lesbar').format(category=LABELS[key], path=root))
     finally:
         os.close(fd)
 
@@ -170,7 +170,7 @@ def scan(report, settings, *, now=None, activity=None, keys=None):
         if keys is not None and key not in keys:
             continue
         if key in BROWSERS and key in active:
-            plan.notes.add(f"{LABELS[key]} läuft und wird übersprungen.")
+            plan.notes.add(tr('{browser} läuft und wird übersprungen.').format(browser=LABELS[key]))
             continue
         days = {"downloads": settings["downloads_days"], "trash": 0, "journal": 30}.get(
             key, settings["cache_days"])
@@ -178,12 +178,12 @@ def scan(report, settings, *, now=None, activity=None, keys=None):
             root = Path(entry["path"])
             if root in (Path.home(), Path("/"), Path("/home"), Path("/var"), Path("/usr"),
                         Path("/etc"), Path("/run"), Path("/opt"), Path("/mnt")):
-                plan.notes.add(f"{LABELS[key]} · Zu allgemeiner Pfad {root}")
+                plan.notes.add(tr('{category} · Zu allgemeiner Pfad {path}').format(category=LABELS[key], path=root))
                 continue
             if key in ("trash", "downloads") and (root in (Path("/tmp"), Path("/var/tmp"))
                     or any(root.is_relative_to(Path.home() / folder) for folder in
                            (".ssh", ".gnupg", ".aws", ".config", ".mozilla"))):
-                plan.notes.add(f"{LABELS[key]} · Geschützter Pfad {root}")
+                plan.notes.add(tr('{category} · Geschützter Pfad {path}').format(category=LABELS[key], path=root))
                 continue
             if not entry["is_directory"]:
                 continue
@@ -244,19 +244,19 @@ def remove_checked(item):
 def execute(items, cache_days, *, unattended=False):
     """An authorization failure stops the entire request before any local deletion."""
     if os.getuid() == 0:
-        raise PermissionError("Bitte als normaler Benutzer ausführen.")
+        raise PermissionError(tr('Bitte als normaler Benutzer ausführen.'))
     admin = [i for i in items if i.admin]
     if FLATPAK and (admin or unattended):
-        raise ValueError("Flatpak erlaubt nur manuelle Bereinigungen eigener Dateien.")
+        raise ValueError(tr('Flatpak erlaubt nur manuelle Bereinigungen eigener Dateien.'))
     removed = size = 0
     if admin and not unattended:
         if not Path(HELPER).is_file():
-            raise ValueError("Für Systemdateien das DEB-Paket installieren oder die Systemkategorien abwählen.")
+            raise ValueError(tr('Für Systemdateien das DEB-Paket installieren oder die Systemkategorien abwählen.'))
         request = [[i.key, str(i.path), i.identity] for i in admin]
         response = subprocess.run(["/usr/bin/pkexec", HELPER, str(cache_days)],
                                   input=json.dumps(request), capture_output=True, text=True)
         if response.returncode:
-            raise ValueError("Freigabe abgebrochen oder Systembereinigung fehlgeschlagen. Bitte neu analysieren.")
+            raise ValueError(tr('Freigabe abgebrochen oder Systembereinigung fehlgeschlagen. Bitte neu analysieren.'))
         removed, size = json.loads(response.stdout)
     active, opened = busy()
     for item in items:
@@ -279,13 +279,13 @@ def execute(items, cache_days, *, unattended=False):
 def system_cleanup(request, days):
     """Called exclusively by the installed, root-owned helper."""
     if os.getuid() != 0 or days not in (7, 14):
-        raise ValueError("Ungültige Anfrage")
+        raise ValueError(tr('Ungültige Anfrage'))
     now = time.time()
     items = []
     for key, raw, ident in request:
         path = Path(raw)
         if ".." in path.parts or not system_path(key, path) or ident[5] != 0:
-            raise ValueError("Kein zulässiger Systempfad")
+            raise ValueError(tr('Kein zulässiger Systempfad'))
         if ident[3] / 1e9 < now - (30 if key == "journal" else days) * DAY:
             items.append(Item(key, path, tuple(ident), True))
     lock = None

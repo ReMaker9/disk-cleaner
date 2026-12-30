@@ -2,20 +2,31 @@
 
 Disk Cleaner zeigt, wie viel Platz sich mit alten Cache-Dateien, temporären Dateien und optionalen Downloads gewinnen lässt. Wähle die Kategorien in GTK 4 oder verwende die Kommandozeile. Die Analyse löscht nichts. Erst nach deiner Bestätigung werden die ausgewählten Dateien dauerhaft entfernt. Ein in der nativen Ausgabe ausdrücklich aktivierter Zeitplan läuft ohne erneute Bestätigung.
 
-[Flatpak installieren](#flatpak) · [Lizenzübersicht](#lizenz) · [MIT-Lizenz](LICENSE) · [Bildrechte und Drittanbieter](THIRD_PARTY.md) · [Pfadbeispiele für Mint und Ubuntu](#pfadbeispiele-für-linux-mint-und-ubuntu) · [Anpassung für Bots und andere Distributionen](#anpassung-für-bots-und-andere-distributionen)
+[English](README.en.md) · [Download 1.2.0](https://github.com/ReMaker9/disk-cleaner/releases/tag/v1.2.0) · [Flatpak installieren](#flatpak) · [Lizenzübersicht](#lizenz) · [MIT-Lizenz](LICENSE) · [Bildrechte und Drittanbieter](THIRD_PARTY.md) · [Pfadbeispiele für Mint und Ubuntu](#pfadbeispiele-für-linux-mint-und-ubuntu) · [Anpassung für Bots und andere Distributionen](#anpassung-für-bots-und-andere-distributionen)
 
 ![Übersicht der Datenträgerbereinigung mit Größen pro Kategorie und Browser](vorschau.png)
 
-Die deutschen Screenshots und die [englischen Flatpak-Aufnahmen](docs/screenshots) zeigen isolierte Testdateien und sind von der MIT-Lizenz ausgenommen. Für die abgebildeten Symbole von Mint-Y und GNOME Adwaita gelten [eigene Lizenzbedingungen](#lizenz).
+Die Aufnahmen der nativen Ausgabe und die [zweisprachigen Flatpak-Aufnahmen](docs/screenshots) zeigen isolierte Testdateien und sind von der MIT-Lizenz ausgenommen. Für die abgebildeten Symbole von Mint-Y und GNOME Adwaita gelten [eigene Lizenzbedingungen](#lizenz).
 
 Angezeigt wird die Summe der Dateigrößen. Der tatsächlich frei werdende Platz kann je nach Dateisystem und Laufwerk abweichen.
 
-## Flatpak
+## Sprachen und Vorschau
 
-Lade [Disk Cleaner 1.1.0 für x86_64](https://github.com/ReMaker9/disk-cleaner/releases/download/v1.1.0/disk-cleaner_1.1.0_x86_64.flatpak) herunter. Öffne das Terminal im Download-Ordner. Die Installation erfolgt für dein Benutzerkonto. Die GNOME-Laufzeit 51 wird bei Bedarf über Flathub bezogen.
+Version 1.2.0 unterstützt Deutsch und Englisch. Die Sprache richtet sich nach der Umgebung. Bei der englischen Oberfläche lautet das Bestätigungswort in der CLI `YES`, bei der deutschen `JA`.
+
+[Übersicht](docs/screenshots/de-overview.png) · [Aufbewahrung](docs/screenshots/de-retention.png) · [Pfade](docs/screenshots/de-paths.png) · [Terminal](docs/screenshots/de-terminal.png)
 
 ```sh
-flatpak install --user ./disk-cleaner_1.1.0_x86_64.flatpak
+flatpak run --env=LANGUAGE=en io.github.remaker9.DiskCleaner
+flatpak run --env=LANGUAGE=de io.github.remaker9.DiskCleaner
+```
+
+## Flatpak
+
+Lade [Disk Cleaner 1.2.0 für x86_64](https://github.com/ReMaker9/disk-cleaner/releases/download/v1.2.0/disk-cleaner_1.2.0_x86_64.flatpak) herunter. Öffne das Terminal im Download-Ordner. Die Installation erfolgt für dein Benutzerkonto. Die GNOME-Laufzeit 51 wird bei Bedarf über Flathub bezogen.
+
+```sh
+flatpak install --user --or-update ./disk-cleaner_1.2.0_x86_64.flatpak
 flatpak run io.github.remaker9.DiskCleaner
 ```
 
@@ -41,14 +52,14 @@ flatpak info --show-permissions io.github.remaker9.DiskCleaner
 
 Das [Manifest](io.github.remaker9.DiskCleaner.json) gibt den Download-Ordner, den Papierkorb und einzelne Cache-Ordner zum Lesen und Schreiben frei. Die Freigaben gelten schon beim Start, auch wenn eine Kategorie abgewählt ist. Das Paket fordert weder pauschalen Home-Zugriff noch Netzwerkzugriff an. Die im Folgenden beschriebenen Systemfunktionen und Zeitpläne beziehen sich auf die native Ausgabe.
 
-Diese [Einzeldatei](https://docs.flatpak.org/en/latest/single-file-bundles.html) wird über GitHub verteilt. Für Updates lade das neue Bundle herunter und verwende `flatpak install --user --or-update ./DATEINAME.flatpak` mit dessen Dateinamen. Entfernen mit `flatpak uninstall --user io.github.remaker9.DiskCleaner`.
+Disk Cleaner ist noch nicht bei Flathub gelistet. Diese [Einzeldatei](https://docs.flatpak.org/en/latest/single-file-bundles.html) wird über GitHub verteilt. Für Updates lade das neue Bundle herunter und verwende `flatpak install --user --or-update ./DATEINAME.flatpak` mit dessen Dateinamen. Entfernen mit `flatpak uninstall --user io.github.remaker9.DiskCleaner`.
 
 ## Natives DEB für Linux Mint, Ubuntu und Debian
 
 Lade das [DEB-Paket](https://github.com/ReMaker9/disk-cleaner/releases/latest) herunter und öffne es mit der Paketverwaltung. Alternativ im Download-Ordner ausführen.
 
 ```sh
-sudo apt install ./disk-cleaner_1.1.0_all.deb
+sudo apt install ./disk-cleaner_1.2.0_all.deb
 disk-cleaner
 ```
 
@@ -61,6 +72,8 @@ Vorausgesetzt werden Python 3.10 oder neuer und für die Oberfläche GTK ab 4.8,
 ```sh
 git clone https://github.com/ReMaker9/disk-cleaner.git
 cd disk-cleaner
+mkdir -p locale/en/LC_MESSAGES
+msgfmt --check po/en.po -o locale/en/LC_MESSAGES/disk-cleaner.mo
 ./disk-cleaner
 ```
 
@@ -68,15 +81,15 @@ Mit `./build-deb` entsteht unter Debian und Mint das Paket in `dist/`. Für die 
 
 ### Flatpak selbst bauen
 
-Der lokale Build nutzt Flatpak, Python 3, desktop-file-utils, appstream und appstream-compose. Die reine Python-Anwendung benötigt für diesen Build nur die installierte GNOME-Laufzeit. Der Befehl für die Laufzeit setzt ein eingerichtetes Flathub-Repository voraus.
+Beide Paketformate benötigen zum Bauen GNU gettext. Der lokale Flatpak-Build nutzt Flatpak, Python 3, desktop-file-utils, appstream und appstream-compose. Die reine Python-Anwendung benötigt für diesen Build nur die installierte GNOME-Laufzeit. Der Befehl für die Laufzeit setzt ein eingerichtetes Flathub-Repository voraus.
 
 ```sh
 flatpak install flathub org.gnome.Platform//51
 ./build-flatpak
-TEST_FLATPAK_BUNDLE="$PWD/dist/disk-cleaner_1.1.0_$(flatpak --default-arch).flatpak" /usr/bin/python3 -B -m unittest -v
+TEST_FLATPAK_BUNDLE="$PWD/dist/disk-cleaner_1.2.0_$(flatpak --default-arch).flatpak" /usr/bin/python3 -B -m unittest -v
 ```
 
-Der zusätzliche Pakettest installiert das Bundle in einem temporären Verzeichnis und verwendet eigens erzeugte Testdaten. Für Flatpak Builder liegt auch das lokale [Manifest](io.github.remaker9.DiskCleaner.json) für das GNOME SDK 51 vor.
+Der zusätzliche Pakettest installiert das Bundle in einem temporären Verzeichnis und verwendet eigens erzeugte Testdaten. Für die zweisprachige Ausgabe verwende `./build-flatpak`. Das bestehende [lokale Manifest](io.github.remaker9.DiskCleaner.json) ist KI-unterstützt entstanden und für eine Flathub-Einreichung ungeeignet.
 
 ## Pfadbeispiele für Linux Mint und Ubuntu
 
@@ -145,7 +158,7 @@ disk-cleaner config show
 disk-cleaner schedule status
 ```
 
-Ohne `--only` verwendet `clean` die gespeicherte Auswahl. Für das Löschen musst du `JA` eingeben. `--config` ersetzt die eigenen Pfadangaben für den Aufruf. Die JSON-Datei enthält nur die unten aufgeführten Pfadschlüssel.
+Ohne `--only` verwendet `clean` die gespeicherte Auswahl. Für das Löschen musst du auf Deutsch `JA` oder auf Englisch `YES` eingeben. `--config` ersetzt die eigenen Pfadangaben für den Aufruf. Die JSON-Datei enthält nur die unten aufgeführten Pfadschlüssel.
 
 ## Pfade auslesen
 
@@ -205,7 +218,7 @@ Getestet auf Linux Mint 27 mit GTK 4.22 und als Flatpak für x86_64 mit GNOME 51
 
 ## Lizenz
 
-**Code und Dokumentation** stehen unter der [MIT-Lizenz](LICENSE), soweit ReMaker9 daran Rechte einräumen kann. Das gilt auch für Tests, Konfigurationsbeispiele, Paketdateien und das [eigene App-Symbol](packaging/disk-cleaner.svg). Teile des Projekts wurden mit generativer KI erstellt.
+**Code und Dokumentation** stehen unter der [MIT-Lizenz](LICENSE), soweit ReMaker9 daran Rechte einräumen kann. Das gilt auch für Tests, Konfigurationsbeispiele, Paketdateien und das [eigene App-Symbol](packaging/disk-cleaner.svg). Code, Paketierung, Dokumentation und die englische Übersetzung wurden in erheblichem Umfang mit generativer KI erstellt.
 
 Du darfst diese Bestandteile ändern, weitergeben und kommerziell nutzen. Behalte bei Kopien oder wesentlichen Teilen den Urheberrechts- und den Lizenzvermerk bei. Am einfachsten gibst du die Datei [LICENSE](LICENSE) mit. Im DEB ab Version 1.0.1 findest du den vollständigen Text unter `/usr/share/doc/disk-cleaner/copyright`. Im Flatpak liegt er unter `/app/share/licenses/io.github.remaker9.DiskCleaner/LICENSE`.
 

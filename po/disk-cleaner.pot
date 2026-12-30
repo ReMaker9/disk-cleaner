@@ -1,0 +1,758 @@
+# Disk Cleaner. German source messages.
+# SPDX-License-Identifier: MIT
+msgid ""
+msgstr ""
+"Project-Id-Version: disk-cleaner\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: application.py:22
+msgid "Benutzer-Cache"
+msgstr ""
+
+#: application.py:22 cleaner_paths.py:192
+msgid "System"
+msgstr ""
+
+#: application.py:22 application.py:158
+msgid "Browser-Cache"
+msgstr ""
+
+#: application.py:22 application.py:418 application.py:453 application.py:549
+#: engine.py:16
+msgid "Downloads"
+msgstr ""
+
+#: application.py:22 engine.py:16
+msgid "Papierkorb"
+msgstr ""
+
+#: application.py:23 application.py:449
+msgid "Aufbewahrung"
+msgstr ""
+
+#: application.py:23 application.py:448
+msgid "Regeln & Zeitplan"
+msgstr ""
+
+#: application.py:98 application.py:117
+msgid "Datenträgerbereinigung"
+msgstr ""
+
+#: application.py:118 application.py:480
+msgid "Pfade & JSON"
+msgstr ""
+
+#: application.py:119 application.py:526
+msgid "Terminal (CLI)"
+msgstr ""
+
+#: application.py:130 application.py:259
+msgid "Analyse läuft …"
+msgstr ""
+
+#: application.py:134
+msgid "können freigegeben werden"
+msgstr ""
+
+#: application.py:158
+msgid "Eigene Dateien"
+msgstr ""
+
+#: application.py:158
+msgid "System & Dateien"
+msgstr ""
+
+#: application.py:173
+#, python-brace-format
+msgid "{manager}-Paketcache"
+msgstr ""
+
+#: application.py:185
+msgid "Hinweise"
+msgstr ""
+
+#: application.py:185
+msgid "Analyse"
+msgstr ""
+
+#: application.py:187
+msgid "Cookies, Verlauf, Lesezeichen und Passwörter bleiben erhalten."
+msgstr ""
+
+#: application.py:194
+msgid "Erneut analysieren"
+msgstr ""
+
+#: application.py:195
+msgid "Auswahl bereinigen …"
+msgstr ""
+
+#: application.py:236
+msgid "Bestätigen"
+msgstr ""
+
+#: application.py:239 application.py:366 application.py:508
+msgid "Abbrechen"
+msgstr ""
+
+#: application.py:239
+msgid "Schließen"
+msgstr ""
+
+#: application.py:259
+msgid "Bereinigung läuft …"
+msgstr ""
+
+#: application.py:265
+msgid "Vorgang angehalten"
+msgstr ""
+
+#: application.py:266
+msgid "Hinweis"
+msgstr ""
+
+#: application.py:289
+#, python-brace-format
+msgid "{free} frei von {total}"
+msgstr ""
+
+#: application.py:290
+msgid "Analyse abgeschlossen"
+msgstr ""
+
+#: application.py:292 application.py:415
+msgid "Flatpak-Zugriff"
+msgstr ""
+
+#: application.py:293
+msgid "Gespeicherte Kategorien · "
+msgstr ""
+
+#: application.py:319
+#, python-brace-format
+msgid "älter als {days} Tage"
+msgstr ""
+
+#: application.py:321
+#, python-brace-format
+msgid "{selected} von {total} ausgewählt"
+msgstr ""
+
+#: application.py:326
+#, python-brace-format
+msgid "{files} ({size}) endgültig löschen?"
+msgstr ""
+
+#: application.py:331
+#, python-brace-format
+msgid "Downloads älter als {days} Tage sind enthalten."
+msgstr ""
+
+#: application.py:333
+msgid "Auch Dateien im Papierkorb werden entfernt."
+msgstr ""
+
+#: application.py:335
+msgid "Systemdateien benötigen eine Administratorfreigabe über PolicyKit."
+msgstr ""
+
+#: application.py:336
+msgid "Auswahl prüfen"
+msgstr ""
+
+#: application.py:336
+msgid "Jetzt löschen"
+msgstr ""
+
+#: application.py:341
+#, python-brace-format
+msgid ""
+"\n"
+"… und {files} mehr"
+msgstr ""
+
+#: application.py:349
+msgid "Bereinigung abgeschlossen"
+msgstr ""
+
+#: application.py:350
+#, python-brace-format
+msgid ""
+"{files} gelöscht · {size}\n"
+"{skipped} übersprungen"
+msgstr ""
+
+#: application.py:366
+msgid "Zur Übersicht"
+msgstr ""
+
+#: application.py:369
+msgid "Übernehmen"
+msgstr ""
+
+#: application.py:383
+msgid "Einstellungen konnten nicht gespeichert werden"
+msgstr ""
+
+#: application.py:392
+msgid "Einstellungen prüfen"
+msgstr ""
+
+#: application.py:397
+#, python-brace-format
+msgid ""
+"{schedule}\n"
+"\n"
+"Ohne Rückfrage löschen für\n"
+"{categories}\n"
+"\n"
+"Geschützte Systemdateien werden übersprungen."
+msgstr ""
+
+#: application.py:399
+#, python-brace-format
+msgid ""
+"\n"
+"\n"
+"Downloads älter als {days} Tage\n"
+msgstr ""
+
+#: application.py:401
+msgid ""
+"\n"
+"\n"
+"Dateien im Papierkorb ohne Altersgrenze\n"
+msgstr ""
+
+#: application.py:402
+msgid "Zeitplan bestätigen"
+msgstr ""
+
+#: application.py:402
+msgid "Automatik aktivieren"
+msgstr ""
+
+#: application.py:408
+msgid "7 Tage"
+msgstr ""
+
+#: application.py:408
+msgid "14 Tage"
+msgstr ""
+
+#: application.py:414
+msgid "Übernehmen speichert die Fristen und die aktuelle Auswahl auch für die CLI."
+msgstr ""
+
+#: application.py:415
+msgid "Dateien behalten"
+msgstr ""
+
+#: application.py:419
+msgid "Caches und Vorschaubilder"
+msgstr ""
+
+#: application.py:420
+msgid "Maßgeblich ist die letzte Änderung. Im Download-Ordner werden nur abgeschlossene Dateien auf der obersten Ebene berücksichtigt. Für den Papierkorb gilt keine Frist."
+msgstr ""
+
+#: application.py:421
+msgid "Flatpak bereinigt freigegebene Benutzerordner. Die verfügbaren Verzeichnisse siehst du unter „Pfade & JSON“."
+msgstr ""
+
+#: application.py:422
+msgid "Für Systemdateien, temporäre Systemordner und Zeitpläne nutze die native Ausgabe."
+msgstr ""
+
+#: application.py:448
+msgid "Übernehmen speichert auch die aktuelle Kategorieauswahl für CLI und Zeitplan."
+msgstr ""
+
+#: application.py:449
+msgid "Zeitplan"
+msgstr ""
+
+#: application.py:453
+msgid "Nur abgeschlossene Dateien direkt im Downloads-Ordner. Unterordner bleiben erhalten."
+msgstr ""
+
+#: application.py:454
+msgid "Temporäre Dateien & Cache"
+msgstr ""
+
+#: application.py:454
+msgid "Gilt auch für Paketcache, Browser, Vorschaubilder und Absturzberichte."
+msgstr ""
+
+#: application.py:457
+msgid "Maßgeblich ist die letzte Änderung. Für archivierte Systemprotokolle gelten 30 Tage."
+msgstr ""
+
+#: application.py:458
+msgid "Der Papierkorb hat keine Aufbewahrungsfrist."
+msgstr ""
+
+#: application.py:459
+msgid "Automatisch bereinigen"
+msgstr ""
+
+#: application.py:460
+msgid "Häufigkeit"
+msgstr ""
+
+#: application.py:462
+msgid "Wochentag"
+msgstr ""
+
+#: application.py:463
+msgid "Tag im Monat"
+msgstr ""
+
+#: application.py:464
+msgid "Fehlt der gewählte Tag, gilt der Monatsletzte."
+msgstr ""
+
+#: application.py:473
+msgid "Uhrzeit"
+msgstr ""
+
+#: application.py:474
+#, python-brace-format
+msgid "{count} Kategorien ausgewählt. Die Automatik läuft in deiner Sitzung ohne Administratorrechte."
+msgstr ""
+
+#: application.py:480
+msgid "Eigene Pfade ersetzen die angegebenen Einträge. Alle anderen werden automatisch ermittelt."
+msgstr ""
+
+#: application.py:481
+msgid "Pfadquelle"
+msgstr ""
+
+#: application.py:481
+msgid "Verzeichnisse"
+msgstr ""
+
+#: application.py:491
+msgid "Pfade prüfen"
+msgstr ""
+
+#: application.py:495
+msgid ""
+"\n"
+"Eigene Pfade aus JSON"
+msgstr ""
+
+#: application.py:495
+msgid ""
+"\n"
+"Automatische Erkennung"
+msgstr ""
+
+#: application.py:508
+msgid "JSON-Datei auswählen"
+msgstr ""
+
+#: application.py:508
+msgid "Öffnen"
+msgstr ""
+
+#: application.py:514
+msgid "JSON-Datei prüfen"
+msgstr ""
+
+#: application.py:518
+msgid "Automatisch"
+msgstr ""
+
+#: application.py:518
+msgid "JSON-Datei öffnen …"
+msgstr ""
+
+#: application.py:520
+msgid "Prüfe jeden Pfad vor dem Übernehmen. Dabei wird auch die aktuelle Kategorieauswahl gespeichert."
+msgstr ""
+
+#: application.py:521
+msgid "✓  sichtbar     –  fehlt oder ist nicht freigegeben"
+msgstr ""
+
+#: application.py:521
+msgid "✓  vorhanden     –  nicht gefunden"
+msgstr ""
+
+#: application.py:526
+msgid "Im Terminal gelten die zuletzt gespeicherten Regeln und Kategorien."
+msgstr ""
+
+#: application.py:527
+msgid "Befehle"
+msgstr ""
+
+#: application.py:527
+msgid "Gespeicherte Einstellungen"
+msgstr ""
+
+#: application.py:530
+msgid "Pfade anzeigen"
+msgstr ""
+
+#: application.py:530
+msgid "Eigene Pfade prüfen"
+msgstr ""
+
+#: application.py:531
+msgid "Dateien ohne Löschung anzeigen"
+msgstr ""
+
+#: application.py:531
+msgid "Mit Bestätigung bereinigen"
+msgstr ""
+
+#: application.py:532
+msgid "Regeln anzeigen"
+msgstr ""
+
+#: application.py:539
+msgid "Pfade als JSON"
+msgstr ""
+
+#: application.py:541
+msgid "Zeitplan prüfen"
+msgstr ""
+
+#: application.py:548
+msgid "Kategorien"
+msgstr ""
+
+#: application.py:549 application.py:550
+#, python-brace-format
+msgid "{days} Tage"
+msgstr ""
+
+#: application.py:550
+msgid "Cache"
+msgstr ""
+
+#: application.py:550
+msgid "Temp / Cache"
+msgstr ""
+
+#: application.py:555
+msgid "Systemhelfer"
+msgstr ""
+
+#: application.py:555
+msgid "Installiert"
+msgstr ""
+
+#: application.py:555
+msgid "Nicht installiert"
+msgstr ""
+
+#: application.py:557
+msgid "Mit --only kannst du einzelne Kategorien angeben, etwa clean --dry-run --only downloads firefox."
+msgstr ""
+
+#: disk-cleaner:18
+msgid "Datenträgerbereinigung für Linux"
+msgstr ""
+
+#: disk-cleaner:22
+msgid "JSON-Datei mit Pfaden"
+msgstr ""
+
+#: disk-cleaner:24
+msgid "JSON-Bericht ausgeben"
+msgstr ""
+
+#: disk-cleaner:26
+msgid "Nur Vorschau"
+msgstr ""
+
+#: disk-cleaner:27
+msgid "Nur diese Kategorien"
+msgstr ""
+
+#: disk-cleaner:31
+msgid "Interner Aufruf des Benutzertimers"
+msgstr ""
+
+#: disk-cleaner:51
+msgid "Bitte mit dem eigenen Konto ohne sudo starten."
+msgstr ""
+
+#: disk-cleaner:59
+msgid "Zeitplan aus oder Pfade geändert. Regeln erneut prüfen."
+msgstr ""
+
+#. TRANSLATORS: Keep the confirmation token {token} as a placeholder.
+#: disk-cleaner:80
+#, python-brace-format
+msgid "Endgültig löschen? Zum Bestätigen {token} eingeben › "
+msgstr ""
+
+#: disk-cleaner:81
+msgid "Abgebrochen"
+msgstr ""
+
+#: disk-cleaner:84
+#, python-brace-format
+msgid "{count} gelöscht · {size} · {skipped} übersprungen"
+msgstr ""
+
+#: cleaner_paths.py:20
+msgid "Schließe vor dem Löschen alle betroffenen Programme und Browser. Flatpak kann offene Dateien außerhalb der Sandbox nicht zuverlässig erkennen."
+msgstr ""
+
+#: cleaner_paths.py:59
+msgid "Doppelter JSON-Schlüssel {key!r}"
+msgstr ""
+
+#: cleaner_paths.py:67
+msgid "JSON muss version und paths enthalten"
+msgstr ""
+
+#: cleaner_paths.py:69
+msgid "Nur JSON-Version 1 wird unterstützt"
+msgstr ""
+
+#: cleaner_paths.py:72
+msgid "paths muss ein Objekt sein"
+msgstr ""
+
+#: cleaner_paths.py:76
+#, python-brace-format
+msgid "{key} ist nur in der nativen Ausgabe verfügbar."
+msgstr ""
+
+#: cleaner_paths.py:79
+msgid "Unbekannte Kategorie "
+msgstr ""
+
+#: cleaner_paths.py:85
+msgid "Ungültiger Verzeichnisname"
+msgstr ""
+
+#: cleaner_paths.py:88
+msgid "Absoluten Pfad oder ~/… ohne .. angeben ({value!r})"
+msgstr ""
+
+#: cleaner_paths.py:90
+msgid "Wurzel- und Home-Verzeichnis ausgeschlossen ({value!r})"
+msgstr ""
+
+#: cleaner_paths.py:126
+msgid "Systempfade sind in der Flatpak-Ausgabe nicht verfügbar."
+msgstr ""
+
+#: cleaner_paths.py:138
+#, python-brace-format
+msgid "Ungültige Pfadanzahl für {category}"
+msgstr ""
+
+#: cleaner_paths.py:192
+msgid "Standard"
+msgstr ""
+
+#: cleaner_paths.py:193
+msgid "XDG ungültig"
+msgstr ""
+
+#: cleaner_paths.py:193
+msgid "XDG deaktiviert"
+msgstr ""
+
+#: cleaner_paths.py:194
+msgid "JSON deaktiviert"
+msgstr ""
+
+#: cleaner_paths.py:194
+msgid "Unbekannt"
+msgstr ""
+
+#: cleaner_paths.py:201
+msgid "Paketverwaltung unbekannt"
+msgstr ""
+
+#: cleaner_paths.py:205
+msgid "vorhanden"
+msgstr ""
+
+#: cleaner_paths.py:205
+msgid "nicht gefunden"
+msgstr ""
+
+#: engine.py:14
+msgid "Paketcache"
+msgstr ""
+
+#: engine.py:14
+msgid "Temporäre Dateien"
+msgstr ""
+
+#: engine.py:14
+msgid "Vorschaubilder"
+msgstr ""
+
+#: engine.py:15
+msgid "Anwendungs-Cache"
+msgstr ""
+
+#: engine.py:15
+msgid "Systemprotokolle"
+msgstr ""
+
+#: engine.py:15
+msgid "Absturzberichte"
+msgstr ""
+
+#: engine.py:35
+#, python-brace-format
+msgid "{count} Datei"
+msgid_plural "{count} Dateien"
+msgstr[0] ""
+msgstr[1] ""
+
+#: engine.py:68
+msgid "Kein absoluter Pfad"
+msgstr ""
+
+#: engine.py:138
+#, python-brace-format
+msgid "{category} · {path} nicht zugänglich oder verlinkt"
+msgstr ""
+
+#: engine.py:159
+#, python-brace-format
+msgid "{category} · {path} nur teilweise lesbar"
+msgstr ""
+
+#: engine.py:173
+#, python-brace-format
+msgid "{browser} läuft und wird übersprungen."
+msgstr ""
+
+#: engine.py:181
+#, python-brace-format
+msgid "{category} · Zu allgemeiner Pfad {path}"
+msgstr ""
+
+#: engine.py:186
+#, python-brace-format
+msgid "{category} · Geschützter Pfad {path}"
+msgstr ""
+
+#: engine.py:247
+msgid "Bitte als normaler Benutzer ausführen."
+msgstr ""
+
+#: engine.py:250
+msgid "Flatpak erlaubt nur manuelle Bereinigungen eigener Dateien."
+msgstr ""
+
+#: engine.py:254
+msgid "Für Systemdateien das DEB-Paket installieren oder die Systemkategorien abwählen."
+msgstr ""
+
+#: engine.py:259
+msgid "Freigabe abgebrochen oder Systembereinigung fehlgeschlagen. Bitte neu analysieren."
+msgstr ""
+
+#: engine.py:282
+msgid "Ungültige Anfrage"
+msgstr ""
+
+#: engine.py:288
+msgid "Kein zulässiger Systempfad"
+msgstr ""
+
+#: settings.py:17
+msgid "Täglich"
+msgstr ""
+
+#: settings.py:17
+msgid "Wochentage"
+msgstr ""
+
+#: settings.py:17
+msgid "Wöchentlich"
+msgstr ""
+
+#: settings.py:17
+msgid "Monatlich"
+msgstr ""
+
+#: settings.py:18
+msgid "Mo"
+msgstr ""
+
+#: settings.py:18
+msgid "Di"
+msgstr ""
+
+#: settings.py:18
+msgid "Mi"
+msgstr ""
+
+#: settings.py:18
+msgid "Do"
+msgstr ""
+
+#: settings.py:18
+msgid "Fr"
+msgstr ""
+
+#: settings.py:18
+msgid "Sa"
+msgstr ""
+
+#: settings.py:18
+msgid "So"
+msgstr ""
+
+#: settings.py:37
+msgid "Ungültige Einstellungen"
+msgstr ""
+
+#: settings.py:39
+msgid "Zeitpläne sind nur in der nativen Ausgabe verfügbar."
+msgstr ""
+
+#: settings.py:41
+msgid "Mindestens einen Wochentag auswählen."
+msgstr ""
+
+#: settings.py:43
+msgid "Mindestens eine Kategorie auswählen."
+msgstr ""
+
+#: settings.py:74
+msgid "Zeitplan aus"
+msgstr ""
+
+#: settings.py:80
+#, python-brace-format
+msgid "Jeden {day}"
+msgstr ""
+
+#: settings.py:82
+#, python-brace-format
+msgid "Am {day}. des Monats"
+msgstr ""
+
+#: settings.py:83
+#, python-brace-format
+msgid "{label} · {hour:02}:{minute:02} Uhr"
+msgstr ""
+
+#: settings.py:100
+msgid "Zeitplan konnte nicht eingerichtet werden."
+msgstr ""
+
+#: settings.py:139
+#, python-brace-format
+msgid "Automatik bleibt ausgeschaltet. {error}"
+msgstr ""

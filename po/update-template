@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+tmp=$(mktemp)
+trap 'rm -f -- "$tmp"' EXIT
+LC_ALL=C.UTF-8 xgettext --language=Python --from-code=UTF-8 --keyword= --keyword=tr --keyword=ntr:1,2 \
+    --add-comments=TRANSLATORS --package-name=disk-cleaner --copyright-holder=ReMaker9 \
+    --no-wrap -o "$tmp" application.py disk-cleaner cleaner_paths.py engine.py settings.py
+cat > po/disk-cleaner.pot <<'HEADER'
+# Disk Cleaner. German source messages.
+# SPDX-License-Identifier: MIT
+msgid ""
+msgstr ""
+"Project-Id-Version: disk-cleaner\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+HEADER
+sed '1,/^$/d' "$tmp" >> po/disk-cleaner.pot

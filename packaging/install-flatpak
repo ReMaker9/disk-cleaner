@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
-id=io.github.remaker9.DiskCleaner
+local_id=io.github.remaker9.DiskCleaner
+# The existing standalone bundle keeps its ID and settings directory.
+case "${FLATPAK_ID:-}" in
+    io.github.remaker9.disk-cleaner) id=$FLATPAK_ID ;;
+    *) id=$local_id ;;
+esac
 prefix=${FLATPAK_DEST:-/app}
 base="$prefix/lib/disk-cleaner"
 share="$prefix/share"
@@ -15,6 +20,11 @@ sed -e 's|^Exec=.*|Exec=disk-cleaner|' -e "s|^Icon=.*|Icon=$id|" \
     -e 's/Temporäre Dateien und Caches/Caches und Downloads/' \
     packaging/disk-cleaner.desktop > "$share/applications/$id.desktop"
 install -Dm644 packaging/disk-cleaner.svg "$share/icons/hicolor/scalable/apps/$id.svg"
-install -Dm644 "packaging/$id.metainfo.xml" "$share/metainfo/$id.metainfo.xml"
+install -d "$share/metainfo"
+sed "s/$local_id/$id/g" "packaging/$local_id.metainfo.xml" > "$share/metainfo/$id.metainfo.xml"
+if [ -f po/en.po ]; then
+    install -d "$base/locale/en/LC_MESSAGES"
+    msgfmt --check po/en.po -o "$base/locale/en/LC_MESSAGES/disk-cleaner.mo"
+fi
 install -Dm644 LICENSE "$share/licenses/$id/LICENSE"
 install -m644 THIRD_PARTY.md "$share/doc/$id/"

@@ -62,7 +62,7 @@ class FlatpakTests(unittest.TestCase):
     def test_installed_bundle(self):
         with tempfile.TemporaryDirectory(dir="/tmp") as work:
             home = Path(work) / "home"
-            env = dict(os.environ, HOME=str(home), FLATPAK_USER_DIR=work + "/installation",
+            env = dict(os.environ, LANGUAGE="de", HOME=str(home), FLATPAK_USER_DIR=work + "/installation",
                        XDG_CONFIG_HOME=str(home / ".config"), XDG_CACHE_HOME=str(home / ".cache"),
                        XDG_DATA_HOME=str(home / ".local/share"))
             (home / ".config").mkdir(parents=True)
@@ -89,11 +89,13 @@ class FlatpakTests(unittest.TestCase):
             subprocess.run(["flatpak", "--user", "install", "--no-deps", "--noninteractive",
                             "-y", str(Path(BUNDLE).resolve())], env=env, check=True)
 
-            def run(*args, answer="", check=True):
-                return subprocess.run(["flatpak", "run", "--user", paths.APP_ID, *args],
+            def run(*args, answer="", check=True, language="de"):
+                return subprocess.run(["flatpak", "run", "--user", "--env=LANGUAGE=" + language, paths.APP_ID, *args],
                                       input=answer, text=True, capture_output=True, check=check, env=env)
 
             report = json.loads(run("paths", "--json").stdout)
+            self.assertEqual(report, json.loads(run("paths", "--json", language="en").stdout))
+            self.assertIn("Preview only", run("clean", "--help", language="en").stdout)
             self.assertEqual(set(report["paths"]), paths.KEYS - paths.NATIVE_ONLY)
             for entry in report["paths"].values():
                 for directory in entry["directories"]:
@@ -109,6 +111,16 @@ class FlatpakTests(unittest.TestCase):
             for path in old:
                 if path.suffix != ".trashinfo":
                     self.assertIn(str(path), preview)
+            self.assertIn("Canceled", run(*args, answer="JA\n", language="en").stdout)
+            self.assertIn("Abgebrochen", run(*args, answer="YES\n").stdout)
+            self.assertTrue(all(path.exists() for path in old))
+            one = file("Transfer/english.txt")
+            en = run("clean", "--only", "downloads", answer="YES\n", language="en")
+            self.assertIn("Type YES", en.stdout)
+            self.assertIn("Deleted 2", en.stdout)
+            self.assertFalse(one.exists())
+            self.assertFalse(old[0].exists())
+            old[0] = file("Transfer/old.zip")
             self.assertIn("Abgebrochen", run(*args, answer="nein\n").stdout)
             self.assertTrue(all(path.exists() for path in old))
             result = run(*args, answer="JA\n")

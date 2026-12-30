@@ -15,8 +15,41 @@
   <launchable type="desktop-id">io.github.remaker9.DiskCleaner.desktop</launchable>
   <url type="homepage">https://github.com/ReMaker9/disk-cleaner</url>
   <url type="bugtracker">https://github.com/ReMaker9/disk-cleaner/issues</url>
+  <translation type="gettext">disk-cleaner</translation>
   <content_rating type="oars-1.1"/>
+  <screenshots>
+    <screenshot type="default">
+      <image type="source" width="956" height="655">https://raw.githubusercontent.com/ReMaker9/disk-cleaner/71973f9428cecaca5a2e5fcb97ad7e79d4fec165/docs/screenshots/overview.png</image>
+      <image type="source" width="956" height="655" xml:lang="de">https://raw.githubusercontent.com/ReMaker9/disk-cleaner/71973f9428cecaca5a2e5fcb97ad7e79d4fec165/docs/screenshots/de-overview.png</image>
+      <caption>Choose which caches and personal files to remove</caption>
+      <caption xml:lang="de">Caches und eigene Dateien für die Bereinigung auswählen</caption>
+    </screenshot>
+    <screenshot>
+      <image type="source" width="956" height="655">https://raw.githubusercontent.com/ReMaker9/disk-cleaner/71973f9428cecaca5a2e5fcb97ad7e79d4fec165/docs/screenshots/retention.png</image>
+      <image type="source" width="956" height="655" xml:lang="de">https://raw.githubusercontent.com/ReMaker9/disk-cleaner/71973f9428cecaca5a2e5fcb97ad7e79d4fec165/docs/screenshots/de-retention.png</image>
+      <caption>Keep recent downloads and cache files for seven or fourteen days</caption>
+      <caption xml:lang="de">Neue Downloads und Cache-Dateien sieben oder vierzehn Tage behalten</caption>
+    </screenshot>
+    <screenshot>
+      <image type="source" width="956" height="655">https://raw.githubusercontent.com/ReMaker9/disk-cleaner/71973f9428cecaca5a2e5fcb97ad7e79d4fec165/docs/screenshots/paths.png</image>
+      <image type="source" width="956" height="655" xml:lang="de">https://raw.githubusercontent.com/ReMaker9/disk-cleaner/71973f9428cecaca5a2e5fcb97ad7e79d4fec165/docs/screenshots/de-paths.png</image>
+      <caption>Review detected folders and load custom paths from JSON</caption>
+      <caption xml:lang="de">Erkannte Ordner prüfen und eigene Pfade aus JSON laden</caption>
+    </screenshot>
+    <screenshot>
+      <image type="source" width="956" height="655">https://raw.githubusercontent.com/ReMaker9/disk-cleaner/71973f9428cecaca5a2e5fcb97ad7e79d4fec165/docs/screenshots/terminal.png</image>
+      <image type="source" width="956" height="655" xml:lang="de">https://raw.githubusercontent.com/ReMaker9/disk-cleaner/71973f9428cecaca5a2e5fcb97ad7e79d4fec165/docs/screenshots/de-terminal.png</image>
+      <caption>Preview a cleanup from the command line</caption>
+      <caption xml:lang="de">Die Bereinigung auf der Kommandozeile als Vorschau ausführen</caption>
+    </screenshot>
+  </screenshots>
   <releases>
+    <release version="1.2.0" date="2026-12-30">
+      <description>
+        <p>Use Disk Cleaner in English or German and review file sizes in a more compact window.</p>
+        <p xml:lang="de">Disk Cleaner ist jetzt auf Deutsch und Englisch verfügbar. Das kompaktere Fenster zeigt die Dateigrößen auf einen Blick.</p>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-12-30"/>
   </releases>
 </component>
