@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 from engine import LABELS, DEFAULT
-from cleaner_paths import KEYS, report_for
+from cleaner_paths import FLATPAK, KEYS, report_for
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 if not CONFIG.is_absolute():
@@ -35,6 +35,8 @@ def validate(s):
             or not 0 <= s["hour"] < 24 or not 0 <= s["minute"] < 60
             or any(type(d) is not int or d not in range(7) for d in s["days"])):
         raise ValueError("Ungültige Einstellungen")
+    if FLATPAK and s["enabled"]:
+        raise ValueError("Zeitpläne sind nur in der nativen Ausgabe verfügbar.")
     if s["mode"] == "days" and not s["days"]:
         raise ValueError("Mindestens einen Wochentag auswählen.")
     if s["enabled"] and not s["selected"]:

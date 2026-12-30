@@ -1,8 +1,8 @@
 # Disk Cleaner · Datenträgerbereinigung für Linux
 
-Disk Cleaner zeigt, wie viel Platz sich mit alten Cache-Dateien, temporären Dateien und optionalen Downloads gewinnen lässt. Wähle die Kategorien in GTK 4 oder verwende die Kommandozeile. Die Analyse löscht nichts. Erst nach deiner Bestätigung werden die ausgewählten Dateien dauerhaft entfernt. Ein ausdrücklich aktivierter Zeitplan läuft ohne erneute Bestätigung.
+Disk Cleaner zeigt, wie viel Platz sich mit alten Cache-Dateien, temporären Dateien und optionalen Downloads gewinnen lässt. Wähle die Kategorien in GTK 4 oder verwende die Kommandozeile. Die Analyse löscht nichts. Erst nach deiner Bestätigung werden die ausgewählten Dateien dauerhaft entfernt. Ein in der nativen Ausgabe ausdrücklich aktivierter Zeitplan läuft ohne erneute Bestätigung.
 
-[Lizenzübersicht](#lizenz) · [MIT-Lizenz](LICENSE) · [Bildrechte und Drittanbieter](THIRD_PARTY.md) · [Pfadbeispiele für Mint und Ubuntu](#pfadbeispiele-für-linux-mint-und-ubuntu) · [Anpassung für Bots und andere Distributionen](#anpassung-für-bots-und-andere-distributionen)
+[Flatpak installieren](#flatpak) · [Lizenzübersicht](#lizenz) · [MIT-Lizenz](LICENSE) · [Bildrechte und Drittanbieter](THIRD_PARTY.md) · [Pfadbeispiele für Mint und Ubuntu](#pfadbeispiele-für-linux-mint-und-ubuntu) · [Anpassung für Bots und andere Distributionen](#anpassung-für-bots-und-andere-distributionen)
 
 ![Übersicht der Datenträgerbereinigung mit Größen pro Kategorie und Browser](vorschau.png)
 
@@ -10,12 +10,45 @@ Die vier Screenshots zeigen isolierte Testdateien und sind von der MIT-Lizenz au
 
 Angezeigt wird die Summe der Dateigrößen. Der tatsächlich frei werdende Platz kann je nach Dateisystem und Laufwerk abweichen.
 
-## Installation unter Linux Mint, Ubuntu und Debian
+## Flatpak
+
+Lade [Disk Cleaner 1.1.0 für x86_64](https://github.com/ReMaker9/disk-cleaner/releases/download/v1.1.0/disk-cleaner_1.1.0_x86_64.flatpak) herunter. Öffne das Terminal im Download-Ordner. Die Installation erfolgt für dein Benutzerkonto. Die GNOME-Laufzeit 51 wird bei Bedarf über Flathub bezogen.
+
+```sh
+flatpak install --user ./disk-cleaner_1.1.0_x86_64.flatpak
+flatpak run io.github.remaker9.DiskCleaner
+```
+
+**Schließe vor der Bereinigung die betroffenen Browser und Programme.** Die [Sandbox](https://docs.flatpak.org/en/latest/sandbox-permissions.html) kann laufende Programme und offene Dateien auf dem Host nicht zuverlässig erkennen. Die Vorschau löscht nichts.
+
+| Funktion | Flatpak | Natives DEB |
+| --- | --- | --- |
+| Browser-Cache, ausgewählte Anwendungs-Caches, Vorschaubilder | Ja, in freigegebenen Ordnern | Ja |
+| Downloads und Papierkorb | Optional, standardmäßig aus | Optional, standardmäßig aus |
+| 7 oder 14 Tage Aufbewahrung, GTK und CLI | Ja | Ja |
+| Eigene JSON-Pfade | Nur innerhalb der Freigaben | Mit den Rechten des Benutzerkontos |
+| Temporäre Systemordner, Paketcache, Journal, Absturzberichte | Nein | Ja, bei Bedarf mit PolicyKit |
+| Automatische Zeitpläne | Nein | Ja, über systemd |
+
+Unter **Aufbewahrung** speicherst du Auswahl und Fristen. Die Flatpak-Einstellungen liegen getrennt unter `~/.var/app/io.github.remaker9.DiskCleaner/config/disk-cleaner/`. Unter **Pfade & JSON** kannst du eine JSON-Datei auswählen. Eigene Pfade erweitern keine Zugriffsrechte.
+
+```sh
+flatpak run io.github.remaker9.DiskCleaner paths --json
+flatpak run io.github.remaker9.DiskCleaner clean --dry-run --only firefox chrome
+flatpak run io.github.remaker9.DiskCleaner config show
+flatpak info --show-permissions io.github.remaker9.DiskCleaner
+```
+
+Das [Manifest](io.github.remaker9.DiskCleaner.json) gibt den Download-Ordner, den Papierkorb und einzelne Cache-Ordner zum Lesen und Schreiben frei. Die Freigaben gelten schon beim Start, auch wenn eine Kategorie abgewählt ist. Das Paket fordert weder pauschalen Home-Zugriff noch Netzwerkzugriff an. Die im Folgenden beschriebenen Systemfunktionen und Zeitpläne beziehen sich auf die native Ausgabe.
+
+Diese [Einzeldatei](https://docs.flatpak.org/en/latest/single-file-bundles.html) wird über GitHub verteilt. Für Updates lade das neue Bundle herunter und verwende `flatpak install --user --or-update ./DATEINAME.flatpak` mit dessen Dateinamen. Entfernen mit `flatpak uninstall --user io.github.remaker9.DiskCleaner`.
+
+## Natives DEB für Linux Mint, Ubuntu und Debian
 
 Lade das [DEB-Paket](https://github.com/ReMaker9/disk-cleaner/releases/latest) herunter und öffne es mit der Paketverwaltung. Alternativ im Download-Ordner ausführen.
 
 ```sh
-sudo apt install ./disk-cleaner_1.0.1_all.deb
+sudo apt install ./disk-cleaner_1.1.0_all.deb
 disk-cleaner
 ```
 
@@ -33,11 +66,23 @@ cd disk-cleaner
 
 Mit `./build-deb` entsteht unter Debian und Mint das Paket in `dist/`. Für die Benutzerdateien genügt der Start aus den Quellen. Für geschützte Systemdateien ist der installierte Helfer erforderlich. Bei der Auswahl eines geschützten Eintrags startet die Anwendung nach deiner Bestätigung [pkexec](https://polkit.pages.freedesktop.org/polkit/pkexec.1.html). Der Systemdialog fragt die Administratorfreigabe ab. Die Anwendung nimmt keine Passwörter entgegen.
 
+### Flatpak selbst bauen
+
+Der lokale Build nutzt Flatpak, Python 3, desktop-file-utils, appstream und appstream-compose. Die reine Python-Anwendung benötigt für diesen Build nur die installierte GNOME-Laufzeit. Der Befehl für die Laufzeit setzt ein eingerichtetes Flathub-Repository voraus.
+
+```sh
+flatpak install flathub org.gnome.Platform//51
+./build-flatpak
+TEST_FLATPAK_BUNDLE="$PWD/dist/disk-cleaner_1.1.0_$(flatpak --default-arch).flatpak" /usr/bin/python3 -B -m unittest -v
+```
+
+Der zusätzliche Pakettest installiert das Bundle in einem temporären Verzeichnis und verwendet eigens erzeugte Testdaten. Für Flatpak Builder liegt auch das lokale [Manifest](io.github.remaker9.DiskCleaner.json) für das GNOME SDK 51 vor.
+
 ## Pfadbeispiele für Linux Mint und Ubuntu
 
 Wähle die Vorlage nach der **Installationsart deiner Browser**. Auch unter Ubuntu kann Firefox als normales Paket installiert sein. Beide Vorlagen lassen Disk Cleaner den APT-Cache und die temporären Ordner automatisch ermitteln. Downloads und Papierkorb sind mit `null` deaktiviert.
 
-Die folgenden Befehle laufen im geklonten Projektordner. Sie zeigen nur Pfade und eine Vorschau. Schließe die Browser vor der Vorschau, da Disk Cleaner laufende Browser überspringt.
+Die folgenden Befehle laufen im geklonten Projektordner. Sie zeigen nur Pfade und eine Vorschau. Schließe die Browser vorher. Die native Ausgabe überspringt erkannte laufende Browser.
 
 ### Linux Mint mit Firefox und Google Chrome als native Pakete
 
@@ -79,7 +124,7 @@ Für temporäre Dateien, Browser-, Anwendungs- und Paket-Caches, Vorschaubilder 
 
 **Prüfe eigene Pfade sorgfältig.** Verwende nur vertrauenswürdige JSON-Dateien. Ein als Papierkorb eingetragener Ordner wird ohne Altersgrenze berücksichtigt. Die Oberfläche zeigt bis zu 1.000 Dateinamen vor dem Löschen. Die vollständige Liste erhältst du in der CLI mit `clean --dry-run`.
 
-## Regeln und Zeitplan
+## Regeln und Zeitplan der nativen Ausgabe
 
 Unter **Regeln & Zeitplan** speichert **Übernehmen** die aktuell markierten Kategorien, beide Fristen und den Zeitplan. Änderungen der Häkchen allein gelten für den manuellen Lauf. Die Einstellungen liegen unter `$XDG_CONFIG_HOME/disk-cleaner/settings.json`, normalerweise in `~/.config/disk-cleaner/`.
 
@@ -89,7 +134,7 @@ Die Automatik ist anfangs ausgeschaltet. Du kannst einen täglichen Termin, mehr
 
 ## Kommandozeile
 
-Im Quellordner steht vor dem Befehl `./`. Nach Installation genügt `disk-cleaner`.
+Im Quellordner steht vor dem Befehl `./`. Nach Installation des DEB genügt `disk-cleaner`.
 
 ```sh
 disk-cleaner clean --dry-run
@@ -114,7 +159,7 @@ Unter **Pfade & JSON** kannst du eine [JSON-Datei](pfade.json) laden, alle Pfade
 
 ### Automatische Erkennung
 
-Die CLI liest die Systemkennung aus [os-release](https://www.freedesktop.org/software/systemd/man/latest/os-release.html). Sie prüft zuerst `ID` und dann die verwandten Distributionen in `ID_LIKE`. Daraus wählt sie die üblichen Paketcache-Verzeichnisse. Eine abweichende Paketmanager-Konfiguration wird nicht eingelesen. In diesem Fall kannst du `packages` selbst setzen.
+Die native CLI liest die Systemkennung aus [os-release](https://www.freedesktop.org/software/systemd/man/latest/os-release.html). Sie prüft zuerst `ID` und dann die verwandten Distributionen in `ID_LIKE`. Daraus wählt sie die üblichen Paketcache-Verzeichnisse. Eine abweichende Paketmanager-Konfiguration wird nicht eingelesen. In diesem Fall kannst du `packages` selbst setzen.
 
 | Beispiele | Paketverwaltung | Geprüfte Standardpfade |
 | --- | --- | --- |
@@ -150,9 +195,9 @@ Die Datei ersetzt nur die aufgeführten Einträge für diesen Aufruf. Erlaubt si
 
 ## Kompatibilität und Tests
 
-Disk Cleaner läuft als native Anwendung. Er prüft auch typische Cache-Pfade von Browsern aus Flatpak und Snap. Für Disk Cleaner selbst gibt es kein Flatpak- oder Snap-Paket. Die [Flatpak-Sandbox](https://docs.flatpak.org/en/latest/sandbox-permissions.html) und [Snap mit strikter Isolation](https://snapcraft.io/docs/explanation/security/snap-confinement/) beschränken den Zugriff auf das Hostsystem.
+Disk Cleaner ist als [Flatpak](#flatpak) und DEB verfügbar. Beide prüfen auch typische Cache-Pfade von Browsern aus Flatpak und Snap. Ein eigenes Snap-Paket ist nicht enthalten.
 
-Getestet auf Linux Mint 27 mit GTK 4.22. Die Pfaderkennung der übrigen Distributionen wird mit Testdaten geprüft. Die automatisierten Tests verwenden temporäre Dateien, simulierte Administratorfreigaben und systemd-analyze für die Kalenderregeln.
+Getestet auf Linux Mint 27 mit GTK 4.22 und als Flatpak für x86_64 mit GNOME 51. Die Pfaderkennung der übrigen Distributionen wird mit Testdaten geprüft. Die automatisierten Tests verwenden temporäre Dateien, simulierte Administratorfreigaben und systemd-analyze für die Kalenderregeln.
 
 ```sh
 /usr/bin/python3 -B -m unittest -v
@@ -162,7 +207,7 @@ Getestet auf Linux Mint 27 mit GTK 4.22. Die Pfaderkennung der übrigen Distribu
 
 **Code und Dokumentation** stehen unter der [MIT-Lizenz](LICENSE), soweit ReMaker9 daran Rechte einräumen kann. Das gilt auch für Tests, Konfigurationsbeispiele, Paketdateien und das [eigene App-Symbol](packaging/disk-cleaner.svg). Teile des Projekts wurden mit generativer KI erstellt.
 
-Du darfst diese Bestandteile ändern, weitergeben und kommerziell nutzen. Behalte bei Kopien oder wesentlichen Teilen den Urheberrechts- und den Lizenzvermerk bei. Am einfachsten gibst du die Datei [LICENSE](LICENSE) mit. Im DEB ab Version 1.0.1 findest du den vollständigen Text unter `/usr/share/doc/disk-cleaner/copyright`.
+Du darfst diese Bestandteile ändern, weitergeben und kommerziell nutzen. Behalte bei Kopien oder wesentlichen Teilen den Urheberrechts- und den Lizenzvermerk bei. Am einfachsten gibst du die Datei [LICENSE](LICENSE) mit. Im DEB ab Version 1.0.1 findest du den vollständigen Text unter `/usr/share/doc/disk-cleaner/copyright`. Im Flatpak liegt er unter `/app/share/licenses/io.github.remaker9.DiskCleaner/LICENSE`.
 
 **Die vier Screenshots sind von MIT ausgenommen.** ReMaker9 erteilt für eigene Bildanteile keine zusätzliche Lizenz. Wenn du nur die MIT-lizenzierten Projektdateien übernehmen möchtest, lass `vorschau.png`, `einstellungen.png`, `pfade.png` und `terminal.png` weg.
 

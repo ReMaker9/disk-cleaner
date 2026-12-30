@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+id=io.github.remaker9.DiskCleaner
+prefix=${FLATPAK_DEST:-/app}
+base="$prefix/lib/disk-cleaner"
+share="$prefix/share"
+install -d "$base" "$prefix/bin" "$share/applications" "$share/doc/$id"
+install -m755 disk-cleaner "$base/"
+install -m644 application.py cleaner_paths.py engine.py settings.py style.css "$base/"
+ln -s ../lib/disk-cleaner/disk-cleaner "$prefix/bin/disk-cleaner"
+sed -e 's|^Exec=.*|Exec=disk-cleaner|' -e "s|^Icon=.*|Icon=$id|" \
+    -e 's/^Name=Disk Cleaner$/Name=Disk Cleaner (Flatpak)/' \
+    -e 's/^Name\[de\]=Datenträgerbereinigung$/Name[de]=Datenträgerbereinigung (Flatpak)/' \
+    -e 's/cached and temporary files/cached files and downloads/' \
+    -e 's/Temporäre Dateien und Caches/Caches und Downloads/' \
+    packaging/disk-cleaner.desktop > "$share/applications/$id.desktop"
+install -Dm644 packaging/disk-cleaner.svg "$share/icons/hicolor/scalable/apps/$id.svg"
+install -Dm644 "packaging/$id.metainfo.xml" "$share/metainfo/$id.metainfo.xml"
+install -Dm644 LICENSE "$share/licenses/$id/LICENSE"
+install -m644 THIRD_PARTY.md "$share/doc/$id/"

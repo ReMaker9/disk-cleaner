@@ -1,0 +1,46 @@
+#!/usr/bin/python3
+"""Build a single-file bundle from local Python sources without a compiler or SDK download."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+
+os.chdir(Path(__file__).resolve().parent)
+manifest = json.loads(Path("io.github.remaker9.DiskCleaner.json").read_text())
+app = manifest["app-id"]
+runtime = manifest["runtime"]
+branch = manifest["runtime-version"]
+arch = subprocess.check_output(["flatpak", "--default-arch"], text=True).strip()
+meta = Path("packaging") / f"{app}.metainfo.xml"
+version = ET.parse(meta).find("releases/release").attrib["version"]
+out = Path("dist") / f"disk-cleaner_{version}_{arch}.flatpak"
+out.parent.mkdir(exist_ok=True)
+
+
+def run(*args, **kwargs):
+    subprocess.run(args, check=True, **kwargs)
+
+
+with tempfile.TemporaryDirectory() as work:
+    build, repo = Path(work) / "build", Path(work) / "repo"
+    files = build / "files"
+    # No compiled modules. Use the installed runtime to initialise the staging tree.
+    run("flatpak", "build-init", build, app, runtime, runtime, branch)
+    run("sh", "packaging/install-flatpak", env=dict(os.environ, FLATPAK_DEST=str(files)))
+    run("desktop-file-validate", files / "share/applications" / f"{app}.desktop")
+    run("appstreamcli", "validate", "--no-net", meta)
+    compose = os.environ.get("APPSTREAM_COMPOSE", "/usr/libexec/appstreamcli-compose")
+    catalog = files / "share/app-info"
+    run(compose, "--no-net", "--prefix=/", f"--origin={app}",
+        f"--data-dir={catalog}/xmls", f"--icons-dir={catalog}/icons/flatpak", files)
+    run("flatpak", "build-finish", "--command=" + manifest["command"],
+        "--sdk=" + manifest["sdk"] + "/" + arch + "/" + branch,
+        *manifest["finish-args"], build)
+    run("flatpak", "build-export", repo, build, "stable")
+    run("flatpak", "build-bundle", "--runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo",
+        repo, Path(work) / out.name, app, "stable")
+    shutil.move(Path(work) / out.name, out)
+print(out)

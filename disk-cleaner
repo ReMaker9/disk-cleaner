@@ -9,8 +9,8 @@ import subprocess
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from cleaner_paths import print_report, read_config, report_for
-from engine import LABELS, human, execute, scan
+from cleaner_paths import FLATPAK, FLATPAK_WARNING, print_report, read_config, report_for
+from engine import file_count, LABELS, human, execute, scan
 import settings
 
 
@@ -26,13 +26,16 @@ def main():
             cmd.add_argument("--dry-run", action="store_true", help="Nur Vorschau")
             cmd.add_argument("--only", nargs="+", choices=LABELS, help="Nur diese Kategorien")
     commands.add_parser("config").add_argument("action", choices=["show"])
-    commands.add_parser("schedule").add_argument("action", choices=["status"])
-    commands.add_parser("scheduled", help="Interner Aufruf des Benutzertimers")
+    if not FLATPAK:
+        commands.add_parser("schedule").add_argument("action", choices=["status"])
+        commands.add_parser("scheduled", help="Interner Aufruf des Benutzertimers")
     args = parser.parse_args()
     s = settings.load()
     if getattr(args, "config", None):
         s["paths"] = read_config(args.config)
     if args.command == "config":
+        if FLATPAK:
+            s = {k: s[k] for k in ("selected", "downloads_days", "cache_days", "paths")}
         print(json.dumps(s, ensure_ascii=False, indent=2))
         return
     if args.command == "schedule":
@@ -67,9 +70,11 @@ def main():
     if not auto:
         for i in items:
             print(LABELS[i.key], human(i.size), repr(str(i.path)), "🔒" if i.admin else "")
-    print(f"{len(items)} Dateien · {human(sum(i.size for i in items))}")
+    print(f"{file_count(len(items))} · {human(sum(i.size for i in items))}")
     if not items or (not auto and args.dry_run):
         return
+    if FLATPAK:
+        print(FLATPAK_WARNING, file=sys.stderr)
     if not auto and input("Endgültig löschen? Zum Bestätigen JA eingeben › ") != "JA":
         print("Abgebrochen")
         return

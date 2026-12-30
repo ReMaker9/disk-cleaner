@@ -10,8 +10,8 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 from gi.repository import Gdk, Gio, GLib, Gtk
 
-from cleaner_paths import BROWSERS, report_for, read_config
-from engine import LABELS, Plan, scan, execute, human, HELPER
+from cleaner_paths import APP_ID, BROWSERS, FLATPAK, FLATPAK_WARNING, report_for, read_config
+from engine import file_count, ALL_LABELS, LABELS, Plan, scan, execute, human, HELPER
 import settings
 
 ICONS = ("system-software-package-manager", "folder", "multimedia-photo-viewer",
@@ -19,7 +19,8 @@ ICONS = ("system-software-package-manager", "folder", "multimedia-photo-viewer",
          "user-trash-full", "google-chrome", "firefox", "chromium", "brave", "microsoft-edge",
          "vivaldi", "opera")
 COLORS = ("#74e0ad", "#77b4ff", "#be9df9", "#f1b76e")
-LEGEND = ("System", "Browser-Cache", "Downloads", "Papierkorb")
+LEGEND = ("Benutzer-Cache" if FLATPAK else "System", "Browser-Cache", "Downloads", "Papierkorb")
+RULES_TITLE = "Aufbewahrung" if FLATPAK else "Regeln & Zeitplan"
 
 
 def box(vertical=False, gap=0, css=None):
@@ -54,7 +55,17 @@ def line(*children, css=None, gap=10):
 
 def icon(name, size=22):
     theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
-    if not theme.has_icon(name):
+    if FLATPAK:
+        # Host themes can reference a symlink outside the visible icon tree.
+        fallback = {"multimedia-photo-viewer": "image-x-generic-symbolic",
+                    "disk-usage-analyzer": "folder-symbolic",
+                    "drive-harddisk": "drive-harddisk-symbolic"}
+        file = theme.lookup_icon(name, None, size, 1, Gtk.TextDirection.NONE,
+                                 Gtk.IconLookupFlags(0)).get_file()
+        path = file.get_path() if file else None
+        if not theme.has_icon(name) or (path and not Path(path).is_file()):
+            name = fallback.get(name, "web-browser-symbolic" if name in ICONS[8:] else "folder-symbolic")
+    elif not theme.has_icon(name):
         name = "application-x-executable" if name in ICONS[:8] else "web-browser"
     img = Gtk.Image.new_from_icon_name(name)
     img.set_pixel_size(size)
@@ -91,13 +102,14 @@ class Window(Gtk.ApplicationWindow):
         self.plan = Plan()
         self.busy = False
         self.report = report_for(s["paths"])
-        self.set_icon_name("disk-cleaner")
+        app_icon = APP_ID if FLATPAK else "disk-cleaner"
+        self.set_icon_name(app_icon)
         header = Gtk.HeaderBar(show_title_buttons=True)
         header.set_title_widget(Gtk.Box())
-        header.pack_start(line(icon("disk-cleaner" if Gtk.IconTheme.get_for_display(
-            Gdk.Display.get_default()).has_icon("disk-cleaner") else "accessories-system-cleaner"),
-            label("Datenträgerbereinigung", "strong")))
-        self.nav = line(button("Regeln & Zeitplan", self.rules), button("Pfade & JSON", self.paths),
+        header.pack_start(line(icon(app_icon if Gtk.IconTheme.get_for_display(
+            Gdk.Display.get_default()).has_icon(app_icon) else "accessories-system-cleaner"),
+            label("Datenträgerbereinigung" + (" · Flatpak" if FLATPAK else ""), "strong")))
+        self.nav = line(button(RULES_TITLE, self.rules), button("Pfade & JSON", self.paths),
                         button("Terminal (CLI)", self.terminal), gap=7)
         header.pack_end(self.nav)
         self.set_titlebar(header)
@@ -137,7 +149,7 @@ class Window(Gtk.ApplicationWindow):
         tables = box(gap=18)
         tables.set_homogeneous(True)
         self.checks, self.sizes, self.headers, self.hints = {}, {}, [], {}
-        for is_browser, title in enumerate(("System & Dateien", "Browser-Cache")):
+        for is_browser, title in enumerate(("Eigene Dateien" if FLATPAK else "System & Dateien", "Browser-Cache")):
             card = box(True, css="panel")
             tables.append(card)
             val = label("", "color1" if is_browser else "green")
@@ -148,8 +160,8 @@ class Window(Gtk.ApplicationWindow):
             rows.set_homogeneous(True)
             rows.set_vexpand(True)
             card.append(rows)
-            for (key, name), image in zip(LABELS.items(), ICONS):
-                if (key in BROWSERS) != is_browser:
+            for (key, name), image in zip(ALL_LABELS.items(), ICONS):
+                if key not in LABELS or (key in BROWSERS) != is_browser:
                     continue
                 if key == "packages" and self.report["package_manager"]:
                     name = self.report["package_manager"] + "-Paketcache"
@@ -166,7 +178,7 @@ class Window(Gtk.ApplicationWindow):
         self.schedule = button("", self.rules)
         self.notes = button("Hinweise", lambda: self.message("Analyse", "\n".join(sorted(self.plan.notes))))
         content.append(line(icon("security-high-symbolic", 19),
-                            label("Cookies, Verlauf, Lesezeichen und Passwörter bleiben erhalten.",
+                            label(FLATPAK_WARNING if FLATPAK else "Cookies, Verlauf, Lesezeichen und Passwörter bleiben erhalten.",
                                   "muted", True, True), self.notes, self.schedule))
         self.selected = label("", "total")
         self.count = label("", "hint")
@@ -266,12 +278,12 @@ class Window(Gtk.ApplicationWindow):
             return report, scan(report, self.s)
         def show(result):
             self.report, self.plan = result
-            usage = shutil.disk_usage(Path.home())
+            usage = shutil.disk_usage(settings.CONFIG if FLATPAK else Path.home())
             self.disk_usage.set_fraction(usage.used / usage.total)
             self.free.set_text(f"{human(usage.free)} frei von {human(usage.total)}")
             self.status.set_text("Analyse abgeschlossen")
             self.notes.set_visible(bool(self.plan.notes))
-            self.schedule.set_label(settings.summary(self.s))
+            self.schedule.set_label("Flatpak-Zugriff" if FLATPAK else settings.summary(self.s))
             self.schedule.set_tooltip_text("Gespeicherte Kategorien · " + ", ".join(
                 LABELS[k] for k in self.s["selected"]))
             self.update()
@@ -297,15 +309,18 @@ class Window(Gtk.ApplicationWindow):
             w.set_text(human(amounts[k]))
         for k, age in (("downloads", self.s["downloads_days"]), ("temp", self.s["cache_days"]),
                        ("journal", 30)):
-            self.hints[k].set_text(f"älter als {age} Tage")
+            if k in self.hints:
+                self.hints[k].set_text(f"älter als {age} Tage")
         self.selected.set_text(human(sum(amounts[k] for k in keys)))
         self.count.set_text(f"{len(keys)} von {len(LABELS)} ausgewählt")
         self.clean.set_sensitive(any(i.key in keys for i in self.plan.items))
 
     def confirm(self):
         items = self.plan.selected(self.keys())
-        notes = [f"{len(items)} Dateien ({human(sum(i.size for i in items))}) endgültig löschen?"]
+        notes = [f"{file_count(len(items))} ({human(sum(i.size for i in items))}) endgültig löschen?"]
         keys = {i.key for i in items}
+        if FLATPAK:
+            notes.append(FLATPAK_WARNING)
         if "downloads" in keys:
             notes.append(f"Downloads älter als {self.s['downloads_days']} Tage sind enthalten.")
         if "trash" in keys:
@@ -317,7 +332,7 @@ class Window(Gtk.ApplicationWindow):
         shown = items[:1000]
         files.get_buffer().set_text("\n".join(
             f"{human(i.size)}   {str(i.path)!r}" for i in shown) +
-            (f"\n… und {len(items)-1000} weitere Dateien" if len(items)>1000 else ""))
+            (f"\n… und {file_count(len(items)-1000)} mehr" if len(items)>1000 else ""))
         view = scroll(files)
         view.set_size_request(565, 235)
         body.append(view)
@@ -326,7 +341,7 @@ class Window(Gtk.ApplicationWindow):
         def result(data):
             count, size, skipped = data
             self.message("Bereinigung abgeschlossen",
-                         f"{count} Dateien gelöscht · {human(size)}\n{skipped} übersprungen")
+                         f"{file_count(count)} gelöscht · {human(size)}\n{skipped} übersprungen")
             self.analyze()
         self.background(lambda: execute(items, self.s["cache_days"]), result, True)
 
@@ -386,6 +401,21 @@ class Window(Gtk.ApplicationWindow):
         s = self.s
         dl, cache = [dropdown(["7 Tage", "14 Tage"], int(s[k] == 14))
                      for k in ("downloads_days", "cache_days")]
+        if FLATPAK:
+            def save_manual():
+                self.persist(dict(s, selected=self.keys(), downloads_days=7*(1+dl.get_selected()),
+                                  cache_days=7*(1+cache.get_selected())))
+            columns = self.page(RULES_TITLE, "Übernehmen speichert die Fristen und die aktuelle Auswahl auch für die CLI.", save_manual)
+            left, right = panel("Dateien behalten"), panel("Flatpak-Zugriff")
+            columns.append(left)
+            columns.append(right)
+            left.append(line(label("Downloads", expand=True), dl, css="row"))
+            left.append(line(label("Caches und Vorschaubilder", expand=True), cache, css="row"))
+            left.append(label("Maßgeblich ist die letzte Änderung. Im Download-Ordner werden nur abgeschlossene Dateien auf der obersten Ebene berücksichtigt. Für den Papierkorb gilt keine Frist.", "explain", wrap=True))
+            right.append(label("Flatpak bereinigt freigegebene Benutzerordner. Die verfügbaren Verzeichnisse siehst du unter „Pfade & JSON“.", "explain", wrap=True))
+            right.append(label("Für Systemdateien, temporäre Systemordner und Zeitpläne nutze die native Ausgabe.", "explain", wrap=True))
+            right.append(label(FLATPAK_WARNING, "explain", wrap=True))
+            return
         auto = Gtk.Switch(active=s["enabled"], valign=Gtk.Align.CENTER)
         mode = dropdown(list(settings.MODES.values()), list(settings.MODES).index(s["mode"]))
         days = [Gtk.ToggleButton(label=name, active=i in s["days"]) for i, name in enumerate(settings.DAYS)]
@@ -478,7 +508,7 @@ class Window(Gtk.ApplicationWindow):
         left.append(line(button("Automatisch", lambda: show({})), button("JSON-Datei öffnen …", choose), css="row"))
         left.append(source)
         left.append(label("Prüfe jeden Pfad vor dem Übernehmen. Dabei wird auch die aktuelle Kategorieauswahl gespeichert.", "explain", wrap=True))
-        left.append(label("✓  vorhanden     –  nicht gefunden", "explain"))
+        left.append(label("✓  sichtbar     –  fehlt oder ist nicht freigegeben" if FLATPAK else "✓  vorhanden     –  nicht gefunden", "explain"))
         right.append(scroll(view))
         show(state["paths"])
 
@@ -487,20 +517,30 @@ class Window(Gtk.ApplicationWindow):
         left, right = panel("Befehle"), panel("Gespeicherte Einstellungen")
         columns.append(left)
         columns.append(right)
-        for name, args in [("Pfade anzeigen", "paths"), ("Eigene Pfade prüfen", "paths --config pfade.json"),
+        commands = [("Pfade anzeigen", "paths"), ("Eigene Pfade prüfen", "paths --config pfade.json"),
                            ("Dateien ohne Löschung anzeigen", "clean --dry-run"), ("Mit Bestätigung bereinigen", "clean"),
-                           ("Regeln anzeigen", "config show"), ("Zeitplan prüfen", "schedule status")]:
+                           ("Regeln anzeigen", "config show")]
+        cmd = "disk-cleaner" if shutil.which("disk-cleaner") else "./disk-cleaner"
+        if FLATPAK:
+            cmd = "flatpak run " + APP_ID
+            commands[1] = ("Pfade als JSON", "paths --json")
+        else:
+            commands.append(("Zeitplan prüfen", "schedule status"))
+        for name, args in commands:
             left.append(label(name, "caption"))
-            cmd = "disk-cleaner" if shutil.which("disk-cleaner") else "./disk-cleaner"
             w = label(cmd + " " + args, "code")
+            w.set_wrap(True)
             w.set_selectable(True)
             left.append(w)
         for title, text in [("Kategorien", str(len(self.s["selected"]))),
                             ("Downloads", f"{self.s['downloads_days']} Tage"),
-                            ("Temp / Cache", f"{self.s['cache_days']} Tage"),
-                            ("Systemhelfer", "Installiert" if Path(HELPER).is_file() else "Nicht installiert")]:
+                            ("Cache" if FLATPAK else "Temp / Cache", f"{self.s['cache_days']} Tage")]:
             right.append(line(label(title, "muted", True), label(text), css="row"))
-        right.append(label(settings.summary(self.s), "explain", wrap=True))
+        if FLATPAK:
+            right.append(label(FLATPAK_WARNING, "explain", wrap=True))
+        else:
+            right.append(line(label("Systemhelfer", "muted", True), label("Installiert" if Path(HELPER).is_file() else "Nicht installiert"), css="row"))
+            right.append(label(settings.summary(self.s), "explain", wrap=True))
         right.append(label("Mit --only kannst du einzelne Kategorien angeben, etwa clean --dry-run --only downloads firefox.", "explain", wrap=True))
 
 
@@ -509,7 +549,7 @@ def box_spacer():
 
 
 def run(s):
-    app = Gtk.Application(application_id="io.github.remaker9.DiskCleaner", flags=Gio.ApplicationFlags.NON_UNIQUE)
+    app = Gtk.Application(application_id=APP_ID, flags=Gio.ApplicationFlags.NON_UNIQUE)
     def activate(application):
         Window(application, s).present()
     app.connect("activate", activate)

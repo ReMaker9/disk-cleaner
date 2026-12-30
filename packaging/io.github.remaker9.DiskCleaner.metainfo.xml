@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.remaker9.DiskCleaner</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Disk Cleaner</name>
+  <name xml:lang="de">Datenträgerbereinigung</name>
+  <summary>Review and remove old browser caches and downloads</summary>
+  <summary xml:lang="de">Alte Browser-Caches und Downloads prüfen und entfernen</summary>
+  <developer id="io.github.remaker9"><name>ReMaker9</name></developer>
+  <description>
+    <p>Review file sizes and choose which caches, thumbnails, downloads and trash files to remove. Keep recent files for seven or fourteen days. Close your browsers before cleaning. The Flatpak edition only cleans accessible user files after confirmation.</p>
+    <p xml:lang="de">Prüfe die Dateigrößen und wähle Caches, Vorschaubilder, Downloads und Dateien im Papierkorb aus. Behalte neue Dateien für sieben oder vierzehn Tage. Schließe vor der Bereinigung deine Browser. Die Flatpak-Ausgabe bereinigt nach Bestätigung nur freigegebene Benutzerdateien.</p>
+  </description>
+  <launchable type="desktop-id">io.github.remaker9.DiskCleaner.desktop</launchable>
+  <url type="homepage">https://github.com/ReMaker9/disk-cleaner</url>
+  <url type="bugtracker">https://github.com/ReMaker9/disk-cleaner/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.1.0" date="2026-12-30"/>
+  </releases>
+</component>

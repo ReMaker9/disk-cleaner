@@ -6,6 +6,8 @@ ReMaker9 veröffentlicht den eigenen Quellcode, die Tests, die Konfigurationsbei
 
 Im DEB ab Version 1.0.1 liegt der vollständige MIT-Text in `/usr/share/doc/disk-cleaner/copyright`. Die vorliegenden Hinweise stehen dort in `THIRD_PARTY.md`.
 
+Im Flatpak befinden sich der MIT-Text unter `/app/share/licenses/io.github.remaker9.DiskCleaner/LICENSE` und diese Hinweise unter `/app/share/doc/io.github.remaker9.DiskCleaner/THIRD_PARTY.md`. Die [GNOME-Laufzeit](https://docs.flatpak.org/en/latest/available-runtimes.html) wird separat installiert. Sie stellt Python, GTK, GLib, PyGObject, Cairo und Pycairo bereit. Für diese Komponenten gelten deren eigene Lizenzen. Das Bundle enthält keine Screenshots, Systemhelfer, PolicyKit-Regeln oder Kopien dieser Bibliotheken.
+
 ## Bildschirmaufnahmen
 
 Die vier Dateien `vorschau.png`, `einstellungen.png`, `pfade.png` und `terminal.png` sind von der MIT-Lizenz ausgenommen. ReMaker9 vergibt für die eigenen Anteile an diesen Aufnahmen keine zusätzliche Lizenz. Bestehende Rechte an einzelnen Bildbestandteilen und gesetzliche Nutzungsbefugnisse bleiben unberührt.

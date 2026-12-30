@@ -9,13 +9,14 @@ import stat
 import subprocess
 import time
 
-from cleaner_paths import BROWSERS, PACKAGES
+from cleaner_paths import BROWSERS, PACKAGES, FLATPAK, KEYS
 
-LABELS = dict(packages="Paketcache", temp="Temporäre Dateien", thumbnails="Vorschaubilder",
+ALL_LABELS = dict(packages="Paketcache", temp="Temporäre Dateien", thumbnails="Vorschaubilder",
               cache="Anwendungs-Cache", journal="Systemprotokolle", crashes="Absturzberichte",
               downloads="Downloads", trash="Papierkorb", chrome="Google Chrome",
               firefox="Mozilla Firefox", chromium="Chromium", brave="Brave",
               edge="Microsoft Edge", vivaldi="Vivaldi", opera="Opera")
+LABELS = {key: value for key, value in ALL_LABELS.items() if key in KEYS}
 DEFAULT = [key for key in LABELS if key not in ("downloads", "trash", "packages", "journal", "crashes")]
 ADMIN = {"packages", "journal", "crashes"}
 HELPER = "/usr/lib/disk-cleaner/system-clean"
@@ -28,6 +29,10 @@ BROWSER_NAMES = {"google-chrome": "chrome", "chrome": "chrome", "chrome-browser"
                  "chromium-browser": "chromium", "brave-browser": "brave",
                  "msedge": "edge", "microsoft-edge": "edge", "firefox-bin": "firefox",
                  "firefox-esr": "firefox", "vivaldi-bin": "vivaldi", "opera-stable": "opera"}
+
+
+def file_count(n):
+    return "1 Datei" if n == 1 else f"{n} Dateien"
 
 
 def human(n):
@@ -241,6 +246,8 @@ def execute(items, cache_days, *, unattended=False):
     if os.getuid() == 0:
         raise PermissionError("Bitte als normaler Benutzer ausführen.")
     admin = [i for i in items if i.admin]
+    if FLATPAK and (admin or unattended):
+        raise ValueError("Flatpak erlaubt nur manuelle Bereinigungen eigener Dateien.")
     removed = size = 0
     if admin and not unattended:
         if not Path(HELPER).is_file():
